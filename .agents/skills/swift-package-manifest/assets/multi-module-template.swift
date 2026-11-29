@@ -47,53 +47,53 @@ private extension Target {
         name: .auth,
         dependencies: [.domain, .networking]
     )
-    
+
     static let domain = target(
         name: .domain,
         dependencies: [.postgres, .shared]
     )
-    
+
     static let networking = target(
         name: .networking,
         dependencies: [.alamofire, .shared]
     )
-    
+
     static let payments = target(
         name: .payments,
         dependencies: [.domain, .networking]
     )
-    
+
     static let profile = target(
         name: .profile,
         dependencies: [.domain]
     )
-    
+
     static let shared = target(
         name: .shared,
         dependencies: []
     )
-    
+
     static let testUtilities = target(
         name: .testUtilities,
         dependencies: [.shared]
     )
-    
+
     enum Tests {
         static let auth = testTarget(
             name: .Tests.auth,
             dependencies: [.auth, .testUtilities]
         )
-        
+
         static let domain = testTarget(
             name: .Tests.domain,
             dependencies: [.domain, .testUtilities]
         )
-        
+
         static let networking = testTarget(
             name: .Tests.networking,
             dependencies: [.networking, .testUtilities]
         )
-        
+
         static let payments = testTarget(
             name: .Tests.payments,
             dependencies: [.payments, .testUtilities]
@@ -112,7 +112,7 @@ private extension Target.Dependency {
     static let profile = byName(name: .profile)
     static let shared = byName(name: .shared)
     static let testUtilities = byName(name: .testUtilities)
-    
+
     // External dependencies
     static let alamofire = product(name: "Alamofire", package: "Alamofire")
     static let postgres = product(name: "PostgresNIO", package: "postgres-nio")
@@ -129,7 +129,7 @@ private extension String {
     static let profile = "Profile"
     static let shared = "Shared"
     static let testUtilities = "TestUtilities"
-    
+
     enum Tests {
         static let auth = "AuthTests"
         static let domain = "DomainTests"
@@ -145,12 +145,12 @@ private extension Package.Dependency {
         url: "https://github.com/Alamofire/Alamofire.git",
         from: "5.8.0"
     )
-    
+
     static let postgres = package(
         url: "https://github.com/vapor/postgres-nio.git",
         from: "1.19.0"
     )
-    
+
     static let swiftFormat = package(
         url: "https://github.com/nicklockwood/SwiftFormat",
         from: "0.52.0"

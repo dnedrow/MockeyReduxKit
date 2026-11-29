@@ -22,7 +22,7 @@ private extension Target {
         name: .library,
         dependencies: [.swiftArgument]
     )
-    
+
     enum Tests {
         static let library = testTarget(
             name: .Tests.library,
@@ -42,7 +42,7 @@ private extension Target.Dependency {
 
 private extension String {
     static let library = "MyLibrary"
-    
+
     enum Tests {
         static let library = "MyLibraryTests"
     }

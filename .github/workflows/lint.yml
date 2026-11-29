@@ -1,0 +1,28 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  swiftlint:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint
+        run: |
+          brew install swiftlint
+          swiftlint --strict --reporter sarif > swiftlint.sarif
+
+      - name: Upload SARIF
+        if: always() && hashFiles('swiftlint.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: swiftlint.sarif
+          category: swiftlint
