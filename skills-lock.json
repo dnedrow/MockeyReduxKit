@@ -36,6 +36,13 @@
       "skillPath": "skills/ios-networking/SKILL.md",
       "computedHash": "072402f8443ca0711840e7829bbd936b689d4a538805ff59b7a7cee1dc8a1ab4"
     },
+    "spm-build-analysis": {
+      "source": "AvdLee/Xcode-Build-Optimization-Agent-Skill",
+      "commit": "6bd7b596cd688b1127ded00e812b1b6937ec35d6",
+      "sourceType": "github",
+      "skillPath": "skills/spm-build-analysis/SKILL.md",
+      "computedHash": "553f0671cfcde2a32a799e05826f931cab64037067b763f682db45b16609cfb4"
+    },
     "swift-api-design-guidelines": {
       "source": "dpearson2699/swift-ios-skills",
       "commit": "8d90fd121a263355a4fb44fd082af1416a5c1c2a",
@@ -85,6 +92,13 @@
       "skillPath": "skills/swift-language/SKILL.md",
       "computedHash": "286c46b91b71b8df29953ec5a6df51e62a3ea99da06cf854020873cdab5194b3"
     },
+    "swift-package-manifest": {
+      "source": "igor1309/skills",
+      "commit": "653826c03def3f8a8c1fd538fd5630e5aad2eadf",
+      "sourceType": "github",
+      "skillPath": "swift-package-manifest/SKILL.md",
+      "computedHash": "3aa1f6561ec0c73142976ab9d5e19c4020ba2695236e33aa824c5d4126aab076"
+    },
     "swift-testing-expert": {
       "source": "AvdLee/Swift-Testing-Agent-Skill",
       "commit": "798e9b1a2bcac164d4f0c781908199e754f0bab6",
@@ -112,6 +126,13 @@
       "sourceType": "github",
       "skillPath": "swiftdata-pro/SKILL.md",
       "computedHash": "c99efc1e8706bd0fbbfd9c6e9ee6e54466288a3038af8456a676a676ca163035"
+    },
+    "swiftlint": {
+      "source": "dpearson2699/swift-ios-skills",
+      "commit": "8d90fd121a263355a4fb44fd082af1416a5c1c2a",
+      "sourceType": "github",
+      "skillPath": "skills/swiftlint/SKILL.md",
+      "computedHash": "cdbbc36f49432d1829ff0f12c172f09cc0a4a87aaf133303b321b28c5f7df2c6"
     },
     "swiftui-expert-skill": {
       "source": "AvdLee/SwiftUI-Agent-Skill",
