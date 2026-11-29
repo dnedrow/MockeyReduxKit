@@ -11,6 +11,15 @@ public actor DefinitionStore {
     /// A value that was read does not change: an import gives the store a new value.
     public private(set) var definitions: Definitions
 
+    /// How many imports took effect. Whoever compiles something from the definitions keeps it for one
+    /// revision, and compiles again for the next one.
+    private(set) var revision = 0
+
+    /// The current definitions with their revision, in one read.
+    var snapshot: DefinitionsSnapshot {
+        DefinitionsSnapshot(revision: revision, definitions: definitions)
+    }
+
     private var storage: any DefinitionStorage
 
     /// Creates a store with the definitions of the given storage.
@@ -38,6 +47,16 @@ public actor DefinitionStore {
         let imported = try DefinitionsDocument.definitions(from: document)
         try storage.save(imported)
         definitions = imported
+        revision += 1
         return imported
     }
+}
+
+/// The definitions of a store at one moment, with the number of imports that had taken effect by then.
+struct DefinitionsSnapshot: Sendable {
+    /// How many imports had taken effect.
+    let revision: Int
+
+    /// The definitions that were current.
+    let definitions: Definitions
 }

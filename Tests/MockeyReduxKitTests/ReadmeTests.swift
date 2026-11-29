@@ -73,4 +73,96 @@ struct ReadmeTests {
 
         #expect(await store.definitions == Definitions.empty)
     }
+
+    /// Handles a request for the URL with the code of "Answering a request", and returns the result.
+    private func answer(for url: URL, with store: DefinitionStore) async throws -> HandledRequest {
+        let engine = MockeyEngine(store: store)
+
+        // A request needs a URL. It is a GET request without headers and without a body unless it says otherwise.
+        let request = MockRequest(url: url)
+        let result = try await engine.handle(request)
+
+        switch result.answer {
+        case .response(let response):
+            // A scenario answered, or the engine itself with the status 404.
+            print(response.statusCode, response.headers, response.body)
+        case .forward(let realURL):
+            // The engine does not answer this request, which is meant for a real service.
+            print(result.outcome, realURL)
+        }
+
+        return result
+    }
+
+    @Test func answeringARequest() async throws {
+        let gold = try Mock.scenario("gold", body: #"{"tier":"gold"}"#)
+        let customers = try Mock.service(
+            "Customers", realURLs: ["https://api.example.com/customers/{id}"], scenarios: [gold]
+        )
+        let store = try DefinitionStore(storage: InMemoryDefinitionStorage(Definitions(services: [customers])))
+
+        let answered = try await answer(for: .of("https://api.example.com/customers/7"), with: store)
+        let unanswered = try await answer(for: .of("https://api.example.com/orders?page=2"), with: store)
+
+        #expect(answered.outcome == .scenarioServed)
+        #expect(answered.response == MockResponse(statusCode: 200, body: Data(#"{"tier":"gold"}"#.utf8)))
+        #expect(answered.forwardURL == nil)
+        #expect(unanswered.outcome == .noServiceMatched)
+        #expect(unanswered.response == nil)
+        #expect(unanswered.forwardURL == "https://api.example.com/orders?page=2")
+    }
+
+    @Test func aRequestThatStatesAMethodHeadersAndABody() throws {
+        let url = try URL.of("https://api.example.com/customers")
+        let headers = [Header(name: "Content-Type", value: "application/json")]
+        let body = Data(#"{"name":"Jane"}"#.utf8)
+
+        let request = MockRequest(url: url, method: "POST", headers: headers, body: body)
+
+        #expect(request.method == "POST")
+        #expect(request.headers == headers)
+        #expect(request.body == body)
+        #expect(MockRequest(url: url) == MockRequest(url: url, method: "GET", headers: [], body: Data()))
+    }
+
+    @Test func theResultOfARequest() async throws {
+        let error = try Mock.scenario("error", status: 500)
+        let known = try Mock.scenario("known", criterion: .containing("known"))
+        let api = "https://api.example.com"
+        let store = try DefinitionStore(storage: InMemoryDefinitionStorage(Definitions(services: [
+            Mock.service("Customers", realURLs: ["\(api)/customers/{id}"], scenarios: [Mock.scenario("gold")]),
+            Mock.service(
+                "Invoices",
+                realURLs: ["\(api)/invoices"],
+                mode: .dynamic,
+                scenarios: [known, error],
+                errorScenario: "error"
+            ),
+            Mock.service("Orders", realURLs: ["\(api)/orders"], mode: .dynamic, scenarios: [known]),
+            Mock.service("Payments", realURLs: ["\(api)/payments"], mode: .proxy, scenarios: [Mock.scenario("paid")])
+        ])))
+        let engine = MockeyEngine(store: store)
+
+        let served = try await engine.handle(.to("\(api)/customers/7?expand=orders"))
+        let failed = try await engine.handle(.to("\(api)/invoices"))
+        let unmatched = try await engine.handle(.to("\(api)/orders"))
+        let forwarded = try await engine.handle(.to("\(api)/payments"))
+        let unknown = try await engine.handle(.to("\(api)/refunds"))
+
+        #expect(served.outcome == .scenarioServed)
+        #expect(served.target == "\(api)/customers/7")
+        #expect(served.service?.name == "Customers")
+        #expect(served.responseMode == .static)
+        #expect(served.scenario?.name == "gold")
+        #expect(served.explanation == nil)
+        #expect(failed.outcome == .errorScenarioServed)
+        #expect(failed.response?.statusCode == 500)
+        #expect(unmatched.outcome == .noScenarioMatched)
+        #expect(unmatched.response?.statusCode == 404)
+        #expect(unmatched.explanation?.isEmpty == false)
+        #expect(forwarded.outcome == .serviceForwards)
+        #expect(forwarded.forwardURL == "\(api)/payments")
+        #expect(unknown.outcome == .noServiceMatched)
+        #expect(unknown.forwardURL == "\(api)/refunds")
+    }
 }

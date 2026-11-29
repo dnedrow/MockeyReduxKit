@@ -41,3 +41,22 @@ final class TemporaryDirectory: Sendable {
         FileManager.default.fileExists(atPath: file(path).path)
     }
 }
+
+extension URL {
+    /// Returns the URL that the text is, which a test knows to be one.
+    static func of(_ text: String) throws -> URL {
+        try #require(URL(string: text))
+    }
+}
+
+extension MockRequest {
+    /// Returns a request for the URL that the text is, with the text of a body in UTF-8.
+    static func to(
+        _ url: String,
+        method: String = "GET",
+        headers: [Header] = [],
+        body: String = ""
+    ) throws -> MockRequest {
+        try MockRequest(url: .of(url), method: method, headers: headers, body: Data(body.utf8))
+    }
+}

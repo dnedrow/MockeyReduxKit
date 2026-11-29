@@ -62,7 +62,7 @@ public struct Scenario: Hashable, Sendable {
     }
 }
 
-/// One header of a response.
+/// One header of a request or of a response.
 ///
 /// A list of headers keeps its order, and it can hold a name more than once.
 public struct Header: Hashable, Sendable {
