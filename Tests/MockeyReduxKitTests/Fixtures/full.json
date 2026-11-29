@@ -1,0 +1,126 @@
+{
+  "formatVersion": 1,
+  "services": [
+    {
+      "id": "svc-customers",
+      "name": "Customers",
+      "mockUrl": "customer/{id}",
+      "description": "Customer directory",
+      "realUrls": [
+        "http://qa1.example.com/customers/{id}",
+        "http://qa2.example.com/customers/{id}"
+      ],
+      "defaultRealUrlIndex": 1,
+      "responseMode": "dynamic",
+      "delayMillis": 100,
+      "tags": [
+        "crm"
+      ],
+      "scenarios": [
+        {
+          "id": "scn-gold",
+          "name": "gold customer",
+          "responseBody": "{\"tier\":\"gold\"}",
+          "statusCode": 201,
+          "headers": [
+            {
+              "name": "Set-Cookie",
+              "value": "a=1"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Set-Cookie",
+              "value": "b=2"
+            }
+          ],
+          "matchCriterion": {
+            "type": "text",
+            "text": "ABC123"
+          },
+          "methodRestriction": "POST",
+          "delayMillis": 500,
+          "tags": [
+            "regression",
+            "smoke"
+          ]
+        },
+        {
+          "id": "scn-rules",
+          "name": "by rules",
+          "matchCriterion": {
+            "type": "rules",
+            "source": "{\"url\":[]}"
+          }
+        },
+        {
+          "id": "scn-error",
+          "name": "error"
+        }
+      ],
+      "defaultScenarioId": "scn-gold",
+      "errorScenarioId": "scn-error",
+      "requestRules": "{\"headers\":[]}",
+      "requestRulesEnabled": true,
+      "inspectorName": "session-check",
+      "responseSchema": "{\"type\":\"object\"}",
+      "responseSchemaEnabled": true
+    },
+    {
+      "id": "svc-orders",
+      "name": "Orders",
+      "mockUrl": "http://api.example.com/orders"
+    }
+  ],
+  "plans": [
+    {
+      "id": "plan-gold",
+      "name": "Gold path",
+      "description": "Everything gold",
+      "tags": [
+        "demo"
+      ],
+      "items": [
+        {
+          "serviceName": "Customers",
+          "scenarioName": "gold customer",
+          "responseMode": "static",
+          "delayMillis": 250
+        },
+        {
+          "serviceName": "Orders"
+        }
+      ]
+    }
+  ],
+  "twists": [
+    {
+      "id": "twist-qa2",
+      "name": "to-qa2",
+      "pairs": [
+        {
+          "origination": "qa1",
+          "destination": "qa2"
+        },
+        {
+          "origination": "example.com",
+          "destination": "example.org"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "enabledTwistId": "twist-qa2",
+    "outboundProxy": {
+      "url": "http://proxy.example.com:3128",
+      "enabled": true
+    },
+    "universalErrorScenario": {
+      "serviceId": "svc-customers",
+      "scenarioId": "scn-error"
+    },
+    "defaultPlanId": "plan-gold"
+  }
+}

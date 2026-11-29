@@ -3,6 +3,7 @@
 ## Project shape
 
 - This repository is a Swift Package Manager library. There is no Xcode project or application target.
+- The library is for iOS only, and `Package.swift` declares iOS 15 as its platform. A Mac only builds the package and runs its tests.
 - The public library target is `MockeyReduxKit` under `Sources/MockeyReduxKit`.
 - `MockeyReduxKitTests` under `Tests/MockeyReduxKitTests` is a Swift Testing test target that depends on the library.
 - The package uses Swift tools version 6.4 and enables the `ApproachableConcurrency` upcoming feature for both library and test targets.
@@ -20,7 +21,7 @@ swift build
 swift test
 
 # Run one Swift Testing test by name
-swift test --filter example
+swift test --filter tagsAreNormalized
 
 # Lint tracked Swift sources with the same strictness used in CI
 swiftlint lint --strict Sources/MockeyReduxKit Tests/MockeyReduxKitTests Package.swift
