@@ -34,8 +34,8 @@ function_body_length:
 
 ### End Customized Default Rules
 
+### To customize a default rule, do so in the block above.
 ### To disable a `default` rule, uncomment it.
-### To customize a default rule, so in the block above.
 disabled_rules:
 #  - blanket_disable_command
 #  - block_based_kvo
