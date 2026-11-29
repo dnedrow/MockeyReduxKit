@@ -46,6 +46,7 @@ Temporary Items
 ### SwiftPM ###
 Packages
 .build/
+.swiftpm/
 xcuserdata
 DerivedData/
 *.xcodeproj
