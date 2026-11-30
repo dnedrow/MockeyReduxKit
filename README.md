@@ -11,6 +11,14 @@ The package is meant for debug and test builds of an app. "License" says why.
 - iOS 15 or later
 - Swift tools 6.4
 
+The package has three library products, and each has the name of the module to import:
+
+- `MockeyReduxKit` re-exports the other two, so `import MockeyReduxKit` gives an app the engine and the user interface. A target of an app or of another package depends on it with `.product(name: "MockeyReduxKit", package: "MockeyReduxKit")`.
+- `MockeyReduxLib` is the engine, which the rest of this document describes. An app that shows no screens of the package can depend on it alone.
+- `MockeyReduxUI` is meant for SwiftUI screens that an app can show. It depends on `MockeyReduxLib`, and it has no screens yet.
+
+The examples below import `MockeyReduxLib`. They work the same way with `import MockeyReduxKit`.
+
 ## Importing a definitions document
 
 A Mockey Redux server exports all of its definitions as one definitions document, which is JSON:
@@ -23,7 +31,7 @@ A `DefinitionStore` holds the current definitions. An import puts the definition
 
 ```swift
 import Foundation
-import MockeyReduxKit
+import MockeyReduxLib
 
 // The app chooses the file in which the definitions are kept.
 let storage = FileDefinitionStorage(fileURL: storageFile)
@@ -235,7 +243,7 @@ Run the commands from the repository root:
 ```shell
 swift build
 swift test
-swiftlint lint --strict Sources/MockeyReduxKit Tests/MockeyReduxKitTests Package.swift
+swiftlint lint --strict Sources Tests Package.swift
 ```
 
 The package is for iOS only. A Mac only builds it and runs its tests. The work is planned as OpenSpec changes in the directory `openspec`.

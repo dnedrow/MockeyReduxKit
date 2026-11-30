@@ -4,7 +4,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "Mockey Redux Kit",
+    name: "MockeyReduxKit",
     platforms: [
         .iOS(.v15)
     ],
@@ -13,6 +13,14 @@ let package = Package(
         .library(
             name: "MockeyReduxKit",
             targets: ["MockeyReduxKit"]
+        ),
+        .library(
+            name: "MockeyReduxLib",
+            targets: ["MockeyReduxLib"]
+        ),
+        .library(
+            name: "MockeyReduxUI",
+            targets: ["MockeyReduxUI"]
         )
     ],
     dependencies: [
@@ -23,6 +31,26 @@ let package = Package(
         // Targets can depend on other targets in this package and products from dependencies.
         .target(
             name: "MockeyReduxKit",
+            dependencies: ["MockeyReduxLib", "MockeyReduxUI"],
+            swiftSettings: [
+                .enableUpcomingFeature("ApproachableConcurrency")
+            ],
+            plugins: [
+                .plugin(name: "SwiftLintBuildToolPlugin", package: "SwiftLintPlugins")
+            ]
+        ),
+        .target(
+            name: "MockeyReduxLib",
+            swiftSettings: [
+                .enableUpcomingFeature("ApproachableConcurrency")
+            ],
+            plugins: [
+                .plugin(name: "SwiftLintBuildToolPlugin", package: "SwiftLintPlugins")
+            ]
+        ),
+        .target(
+            name: "MockeyReduxUI",
+            dependencies: ["MockeyReduxLib"],
             swiftSettings: [
                 .enableUpcomingFeature("ApproachableConcurrency")
             ],
@@ -31,8 +59,8 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "MockeyReduxKitTests",
-            dependencies: ["MockeyReduxKit"],
+            name: "MockeyReduxLibTests",
+            dependencies: ["MockeyReduxLib"],
             resources: [
                 .copy("Fixtures")
             ],
