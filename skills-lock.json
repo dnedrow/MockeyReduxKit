@@ -36,6 +36,13 @@
       "skillPath": "skills/ios-networking/SKILL.md",
       "computedHash": "072402f8443ca0711840e7829bbd936b689d4a538805ff59b7a7cee1dc8a1ab4"
     },
+    "macos-alert": {
+      "source": "dnedrow/skills",
+      "commit": "d1357591b4bee3fc4dadc6aa36d4071e65fc7908",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/macos-alert/SKILL.md",
+      "computedHash": "404cd3d3ac9ed9026ac6daa5a9f01dabf24821166fc8cbaf1046b98704a5ca26"
+    },
     "spm-build-analysis": {
       "source": "AvdLee/Xcode-Build-Optimization-Agent-Skill",
       "commit": "6bd7b596cd688b1127ded00e812b1b6937ec35d6",
