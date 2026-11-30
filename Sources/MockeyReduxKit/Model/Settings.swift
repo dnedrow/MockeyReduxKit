@@ -12,7 +12,8 @@ public struct Settings: Hashable, Sendable {
     /// The scenario that is designated as the universal error scenario.
     public let universalErrorScenario: ScenarioReference?
 
-    /// The identifier of the plan that is the default plan.
+    /// The identifier of the plan that is the default plan. A definition store applies that plan whenever
+    /// it loads definitions.
     public let defaultPlanID: PlanID?
 
     /// Creates settings.

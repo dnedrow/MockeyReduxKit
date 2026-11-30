@@ -52,6 +52,11 @@ enum Mock {
         )
     }
 
+    /// Returns a plan whose identifier is `plan-` followed by its name, unless another one is given.
+    static func plan(_ name: String, id: String? = nil, items: [PlanItem] = []) throws -> Plan {
+        try Plan(id: .named(id ?? "plan-\(name)"), name: name, items: items)
+    }
+
     /// Returns a twist configuration with the given pairs, each an origination text and a destination text.
     static func twist(_ pairs: KeyValuePairs<String, String>, id: String = "twist-1") throws -> TwistConfiguration {
         try TwistConfiguration(

@@ -22,13 +22,14 @@ struct DefinitionStoreFileTests {
         #expect(try storage.load() == Sample.full())
     }
 
-    @Test func theFileIsADefinitionsDocumentWithTheCurrentDefinitions() async throws {
+    @Test func theFileIsADefinitionsDocumentWithTheDefinitionsOfTheImportedDocument() async throws {
         let store = try DefinitionStore(storage: storage)
         try await store.importDocument(Fixture.full.data)
 
         let read = try DefinitionsDocument.definitions(from: Data(contentsOf: directory.file()))
 
-        #expect(await store.definitions == read)
+        #expect(try read == DefinitionsDocument.definitions(from: Fixture.full.data))
+        #expect(try read == Sample.full())
     }
 
     @Test func anImportCreatesTheDirectoryOfTheFile() async throws {
@@ -41,14 +42,39 @@ struct DefinitionStoreFileTests {
         #expect(try nested.load() == Sample.small())
     }
 
-    @Test func aStoreThatIsCreatedAgainOnTheSameFileHasTheDefinitionsOfTheImport() async throws {
-        try await DefinitionStore(storage: storage).importDocument(Fixture.full.data)
+    @Test func aStoreThatIsCreatedAgainOnTheSameFileHasTheDefinitionsThatTheImportGave() async throws {
+        let imported = try await DefinitionStore(storage: storage).importDocument(Fixture.full.data)
 
         let relaunched = try DefinitionStore(storage: storage)
 
         let current = await relaunched.definitions
-        #expect(try current == Sample.full())
+        #expect(current == imported)
+        #expect(try current == Sample.fullWithDefaultPlanApplied())
         #expect(try current.services.map(\.id) == Sample.full().services.map(\.id))
+    }
+
+    @Test func aStoreWithoutADefaultPlanThatIsCreatedAgainHasTheDefinitionsOfTheDocument() async throws {
+        try await DefinitionStore(storage: storage).importDocument(Fixture.small.data)
+
+        let relaunched = try DefinitionStore(storage: storage)
+
+        #expect(try await relaunched.definitions == Sample.small())
+    }
+
+    @Test func anImportReplacesTheFileWithTheNewDocumentAndDoesNotWriteIntoIt() async throws {
+        let store = try DefinitionStore(storage: storage)
+        try await store.importDocument(Fixture.small.data)
+        let earlier = try Data(contentsOf: directory.file())
+        let reader = try FileHandle(forReadingFrom: directory.file())
+        defer { try? reader.close() }
+
+        try await store.importDocument(Fixture.full.data)
+
+        #expect(try reader.readToEnd() == earlier)
+        #expect(try DefinitionsDocument.definitions(from: earlier) == Sample.small())
+        #expect(try DefinitionsDocument.definitions(from: Data(contentsOf: directory.file())) == Sample.full())
+        #expect(try await DefinitionStore(storage: storage).definitions == Sample.fullWithDefaultPlanApplied())
+        #expect(try FileManager.default.contentsOfDirectory(atPath: directory.url.path) == ["definitions.json"])
     }
 
     @Test func theSameDocumentImportedTwiceLeavesTheFileByteIdentical() async throws {

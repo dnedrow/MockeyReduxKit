@@ -11,12 +11,35 @@ struct DefinitionStoreTests {
     }
 
     @Test func anImportIntoEmptyDefinitionsGivesTheDefinitionsOfTheDocument() async throws {
+        let stated = try Sample.full(designating: nil)
+        let store = try DefinitionStore()
+
+        let imported = try await store.importDocument(DefinitionsDocument.data(for: stated))
+
+        #expect(imported == stated)
+        #expect(await store.definitions == stated)
+        #expect(imported.services.map(\.id.rawValue) == ["svc-customers", "svc-orders"])
+        #expect(imported.plans.map(\.id.rawValue) == ["plan-gold"])
+        #expect(imported.twists.map(\.id.rawValue) == ["twist-qa2"])
+    }
+
+    @Test func anImportOfADocumentWithADefaultPlanGivesItsDefinitionsWithThatPlanApplied() async throws {
+        let stated = try DefinitionsDocument.definitions(from: Fixture.full.data)
+        #expect(stated.services.first?.responseMode == .dynamic)
         let store = try DefinitionStore()
 
         let imported = try await store.importDocument(Fixture.full.data)
 
-        #expect(try imported == Sample.full())
-        #expect(try await store.definitions == Sample.full())
+        #expect(imported.services.first?.name == "Customers")
+        #expect(imported.services.first?.responseMode == .static)
+        #expect(try imported == Sample.fullWithDefaultPlanApplied())
+        #expect(await store.definitions == imported)
+        #expect(imported.services.map(\.id) == stated.services.map(\.id))
+        #expect(imported.services.first?.scenarios == stated.services.first?.scenarios)
+        #expect(imported.services.last == stated.services.last)
+        #expect(imported.plans == stated.plans)
+        #expect(imported.twists == stated.twists)
+        #expect(imported.settings == stated.settings)
     }
 
     @Test func anImportOverExistingDefinitionsLeavesNothingOfThem() async throws {
@@ -59,7 +82,18 @@ struct DefinitionStoreTests {
         try await store.importDocument(.customersOnly)
 
         #expect(storage.saves.map { $0.services.map(\.name) } == [["Customers"]])
-        #expect(await store.definitions == storage.held)
+        #expect(try storage.saves == [DefinitionsDocument.definitions(from: .customersOnly)])
+        #expect(await store.definitions.services.map(\.name) == ["Customers"])
+    }
+
+    @Test func aStorageOfTheCallerIsGivenTheDefinitionsOfTheDocumentAndNotWhatItsDefaultPlanChanged() async throws {
+        let storage = RecordingStorage()
+        let store = try DefinitionStore(storage: storage)
+
+        try await store.importDocument(Fixture.full.data)
+
+        #expect(try storage.saves == [Sample.full()])
+        #expect(try await store.definitions == Sample.fullWithDefaultPlanApplied())
     }
 
     @Test func aValueThatWasReadStaysAsItIs() async throws {

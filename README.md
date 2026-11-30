@@ -2,7 +2,7 @@
 
 MockeyReduxKit is a Swift package for iOS that works with the definitions of [Mockey Redux](https://github.com/dnedrow/MockeyRedux), the mock server for HTTP services: its services, scenarios, plans, and twist configurations. The package is meant to become an embedded mock engine, which answers an app's own HTTP requests on the device.
 
-So far, the package takes in a definitions document that a Mockey Redux server exported, keeps the definitions, and answers a request that an app hands to it. It does not yet intercept the requests of an app by itself, and it forwards no request to a real service.
+So far, the package takes in a definitions document that a Mockey Redux server exported, keeps the definitions, applies their plans, and answers a request that an app hands to it. It does not yet intercept the requests of an app by itself, and it forwards no request to a real service.
 
 The package is meant for debug and test builds of an app. "License" says why.
 
@@ -37,13 +37,15 @@ let imported = try await store.importDocument(document)
 let current = await store.definitions
 ```
 
-`storageFile` and `exportedFile` are file URLs that the app supplies. `imported` and `current` are values of the type `Definitions`. A value never changes: a later import gives the store a new one.
+`storageFile` and `exportedFile` are file URLs that the app supplies. `imported` and `current` are values of the type `Definitions`. A value never changes: a later import or a plan gives the store a new one.
 
 ```swift
 for service in current.services {
     print(service.name, service.mockURL, service.scenarios.map(\.name))
 }
 ```
+
+An import also applies the default plan of the document, when the document designates one. "Applying a plan" says what that means.
 
 ## A document that is refused
 
@@ -69,7 +71,7 @@ The document has the member 'services[0].scenarios[2].weight', which a definitio
 
 ## Where the definitions are kept
 
-A store keeps its definitions in a storage:
+A store keeps the definitions of the last import in a storage:
 
 - `FileDefinitionStorage` keeps them in one file, which is itself a definitions document. A save replaces the file in one step, and the definitions are there again when the app starts the next time.
 - `InMemoryDefinitionStorage` keeps them in memory, and they are gone when the process ends. A store that is created without a storage uses it, which suits UI tests:
@@ -81,6 +83,8 @@ A store keeps its definitions in a storage:
 The package chooses no location for the file. The app decides where the file lies, and with that how it is protected and whether it is backed up. Keep in mind that scenarios can hold recorded responses of real services, with tokens and personal data in them.
 
 An app can also supply a storage of its own, which is a type that conforms to `DefinitionStorage`.
+
+A storage holds the definitions as the document states them. What a plan changed is not saved, so a storage needs to know nothing of plans.
 
 ## Answering a request
 
@@ -115,7 +119,7 @@ The engine answers as a Mockey Redux server does:
 - A service in dynamic mode answers with the scenario that matches the request best, by its text criterion or by its rule set. Only a scenario whose method restriction admits the request can match. When no scenario matches, the error scenario of the service answers, then the universal error scenario, and then the engine itself with the status 404.
 - The response waits for the delay of its scenario, or else for the delay of its service. The wait holds up no other request. `handle(_:)` throws a `CancellationError` when its task is canceled during the wait, and it throws nothing else.
 
-An import into the store counts for the requests that the engine is handed afterwards. Any number of tasks can use one engine at the same time.
+An import into the store and a plan that the store applied count for the requests that the engine is handed afterwards. Any number of tasks can use one engine at the same time.
 
 ### The result of a request
 
@@ -141,9 +145,88 @@ An app requests the real URLs of its services, so the URL of a request is its ta
 
 ### What the engine does not do
 
-- It does not answer a request for a service in proxy mode, for a service without scenarios, or for a URL that no service matches. The result names the URL that the request is meant for, and the app decides what becomes of the request. The engine forwards nothing, and it registers no service for a URL that it does not know.
-- It applies no plan. Every service answers as the document states it, also when the document designates a default plan, which a Mockey Redux server applies when it loads its definitions.
+- It does not answer a request for a service in proxy mode, for a service without scenarios, or for a URL that no service matches. The result names the URL that the request is meant for, and the app decides what becomes of the request. The engine forwards nothing, and it registers no service for a URL that it does not know. A plan can put a service into proxy mode, and the engine then no longer answers the requests for that service.
+- It does not create, change, or delete a plan, and it saves nothing of a plan that was applied. Plans are made on a Mockey Redux server.
 - It reads the regular expressions of rule sets with `NSRegularExpression`, whose dialect is that of ICU. Mockey Redux reads them as Java does. The two agree on the common expressions and differ in details: in ICU, `\d`, `\w`, and `\s` also match characters outside ASCII, and the flag `(?U)` of Java is not known.
+
+## Applying a plan
+
+A plan is a named snapshot of the settings of several services. For each service that it names, it states the response mode, the delay, and the default scenario. Applying a plan puts all of those services into that state in one step. That switches an app from one situation to another, for example from the path on which everything succeeds to the one on which an order fails.
+
+Plans are made on a Mockey Redux server, and they come with the definitions document. A store applies a plan of its current definitions by the name of the plan or by its identifier:
+
+```swift
+// By name, without regard to letter case and to the whitespace around the name.
+let report = try await store.applyPlan(named: "Error path")
+
+// By identifier.
+try await store.applyPlan(planID)
+```
+
+`planID` is the identifier of a plan, as `current.plans` states it. Of several plans with one name, the first is applied. A plan counts for the requests that an engine is handed afterwards.
+
+### The report of a plan
+
+A plan refers to its services and to their scenarios by name, so it can name a service or a scenario that the definitions do not hold. Such a name does not keep the rest of the plan from being applied, and the report says what it was:
+
+```swift
+for item in report.skippedItems {
+    // No service has the name that the item states, so the item was skipped.
+    print(item.serviceName)
+}
+for unresolved in report.unresolvedScenarios {
+    // The service has no scenario of that name. It got the response mode and the delay of its item,
+    // and it kept its default scenario.
+    print(unresolved.serviceName, unresolved.scenarioName)
+}
+```
+
+`report.plan` is the plan that was applied. A caller that needs no report can ignore the result of the call.
+
+### A plan that does not exist
+
+Applying a plan fails for one reason only: the current definitions hold no plan with that name or that identifier. The error is a `PlanNotFound`, and the current definitions stay as they were:
+
+```swift
+do {
+    try await store.applyPlan(named: "Silver path")
+} catch {
+    // The error states the name or the identifier that no plan has.
+    print(error)
+}
+```
+
+```text
+No plan has the name 'Silver path'.
+```
+
+### The default plan
+
+The settings of the definitions can designate one plan as the default plan. A store applies it whenever it loads definitions:
+
+- When the store is created, it applies the default plan to the definitions of its storage. Every launch of an app therefore starts from the default plan.
+- After an import, it applies the default plan to the definitions of the document. `importDocument(_:)` returns the definitions with that plan applied.
+
+Definitions without a default plan stay as they were loaded. `DefinitionsDocument.definitions(from:)` reads a document and applies nothing.
+
+After another plan was applied, the default plan can be applied again by its identifier:
+
+```swift
+if let defaultPlanID = await store.definitions.settings.defaultPlanID {
+    try await store.applyPlan(defaultPlanID)
+}
+```
+
+That puts the services that the default plan names back into its state. A service that only the other plan named stays as that plan put it.
+
+### How long a plan lasts
+
+A plan changes the current definitions only, and nothing of it is saved:
+
+- The settings that a plan gave to services last until another plan changes them, until a document is imported, or until the app ends. A later plan leaves the services that it does not name as they are.
+- The storage holds the definitions as they were imported. The next launch starts from them, with their default plan applied.
+
+A plan can put a service into proxy mode. The engine does not answer a request for such a service, see "What the engine does not do".
 
 ## Development
 

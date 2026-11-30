@@ -6,6 +6,9 @@ import Foundation
 /// The package brings a storage that keeps them in memory, see ``InMemoryDefinitionStorage``, and one that
 /// keeps them in a file, see ``FileDefinitionStorage``. An app can put its own in that place.
 ///
+/// A definition store gives its storage the definitions of a document when it imports one, as the document
+/// states them. It saves nothing when a plan is applied, so a storage needs to know nothing of plans.
+///
 /// A definition store uses its storage for one thing at a time: it never asks for a save while another save
 /// or a load is under way. A storage therefore serves one store.
 public protocol DefinitionStorage: Sendable {

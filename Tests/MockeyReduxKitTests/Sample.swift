@@ -4,19 +4,32 @@ import MockeyReduxKit
 enum Sample {
     /// The definitions of `full.json`: every kind of definition and every setting.
     static func full() throws -> Definitions {
-        let customers = try customers()
+        try full(customers: customers(), defaultPlanID: plan().id)
+    }
+
+    /// The definitions of `full.json` with their default plan, `Gold path`, applied: the service `Customers`
+    /// is in static mode and has the delay of the plan, and everything else is as the document states it.
+    static func fullWithDefaultPlanApplied() throws -> Definitions {
+        try full(customers: customers(responseMode: .static, delayMillis: 250), defaultPlanID: plan().id)
+    }
+
+    /// The definitions of `full.json` without the designation of a default plan, or with another one.
+    static func full(designating defaultPlanID: PlanID?) throws -> Definitions {
+        try full(customers: customers(), defaultPlanID: defaultPlanID)
+    }
+
+    private static func full(customers: Service, defaultPlanID: PlanID?) throws -> Definitions {
         let orders = try Service(id: .named("svc-orders"), name: "Orders", mockURL: "http://api.example.com/orders")
-        let plan = try plan()
         let twist = try twist()
         return try Definitions(
             services: [customers, orders],
-            plans: [plan],
+            plans: [plan()],
             twists: [twist],
             settings: Settings(
                 enabledTwistID: twist.id,
                 outboundProxy: OutboundProxy(url: "http://proxy.example.com:3128", isEnabled: true),
                 universalErrorScenario: ScenarioReference(serviceID: customers.id, scenarioID: .named("scn-error")),
-                defaultPlanID: plan.id
+                defaultPlanID: defaultPlanID
             )
         )
     }
@@ -59,8 +72,9 @@ enum Sample {
         )
     }
 
-    /// The service of `full.json` that has no attribute at its default value.
-    static func customers() throws -> Service {
+    /// The service of `full.json` that has no attribute at its default value. The document states the dynamic
+    /// mode and a delay of 100 ms for it, and its default plan gives it another mode and another delay.
+    static func customers(responseMode: ResponseMode = .dynamic, delayMillis: Int = 100) throws -> Service {
         let gold = try gold()
         let ruled = try Scenario(
             id: .named("scn-rules"),
@@ -75,8 +89,8 @@ enum Sample {
             description: "Customer directory",
             realURLs: ["http://qa1.example.com/customers/{id}", "http://qa2.example.com/customers/{id}"],
             defaultRealURLIndex: 1,
-            responseMode: .dynamic,
-            delayMillis: 100,
+            responseMode: responseMode,
+            delayMillis: delayMillis,
             tags: Tags(["crm"]),
             scenarios: [gold, ruled, failure],
             defaultScenarioID: gold.id,

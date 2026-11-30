@@ -165,4 +165,110 @@ struct ReadmeTests {
         #expect(unknown.outcome == .noServiceMatched)
         #expect(unknown.forwardURL == "\(api)/refunds")
     }
+
+    /// The definitions of the tests of "Applying a plan": the services `Customers`, `Orders`, and `Billing`,
+    /// and three plans. `Gold path`, which is the default plan, and `Error path` name `Customers` and
+    /// `Orders`. `Mixed` names `Billing`, a service that the definitions do not hold, and a scenario that
+    /// `Orders` does not have.
+    private func definitionsWithPlans() throws -> Definitions {
+        let mixed = try Mock.plan("Mixed", items: [
+            PlanItem(serviceName: "Billing", responseMode: .static, delayMillis: 30),
+            PlanItem(serviceName: "Shipping", scenarioName: "ok"),
+            PlanItem(serviceName: "Orders", scenarioName: "late", responseMode: .static)
+        ])
+        return try Planned.definitions(
+            plans: [Planned.goldPath(), Planned.errorPath(), mixed],
+            defaultPlan: "plan-gold"
+        )
+    }
+
+    @Test func applyingAPlan() async throws {
+        let store = try DefinitionStore(storage: InMemoryDefinitionStorage(definitionsWithPlans()))
+        let engine = MockeyEngine(store: store)
+        let current = await store.definitions
+        let planID = current.plans[0].id
+        let customers = try MockRequest.to("https://api.example.com/customers/7")
+        let orders = try MockRequest.to("https://api.example.com/orders")
+        #expect(try await engine.handle(customers).response?.body == Data("gold".utf8))
+
+        // By name, without regard to letter case and to the whitespace around the name.
+        let report = try await store.applyPlan(named: "Error path")
+        let failed = try await engine.handle(orders)
+        let forwarded = try await engine.handle(customers)
+
+        // By identifier.
+        try await store.applyPlan(planID)
+
+        #expect(try report.plan == Planned.errorPath())
+        #expect(report.skippedItems.isEmpty)
+        #expect(report.unresolvedScenarios.isEmpty)
+        #expect(failed.response?.statusCode == 500)
+        #expect(forwarded.outcome == .serviceForwards)
+        #expect(forwarded.response == nil)
+        #expect(try await engine.handle(customers).response?.body == Data("gold".utf8))
+        #expect(try await store.definitions.services == Planned.goldServices())
+    }
+
+    @Test func theReportOfAPlan() async throws {
+        let store = try DefinitionStore(storage: InMemoryDefinitionStorage(definitionsWithPlans()))
+        let report = try await store.applyPlan(named: "Mixed")
+
+        for item in report.skippedItems {
+            // No service has the name that the item states, so the item was skipped.
+            print(item.serviceName)
+        }
+        for unresolved in report.unresolvedScenarios {
+            // The service has no scenario of that name. It got the response mode and the delay of its item,
+            // and it kept its default scenario.
+            print(unresolved.serviceName, unresolved.scenarioName)
+        }
+
+        #expect(report.plan.name == "Mixed")
+        #expect(report.skippedItems.map(\.serviceName) == ["Shipping"])
+        #expect(report.unresolvedScenarios.map(\.serviceName) == ["Orders"])
+        #expect(report.unresolvedScenarios.map(\.scenarioName) == ["late"])
+        let orders = try #require(await store.definitions.services.first { $0.name == "Orders" })
+        #expect(try orders == Planned.orders(mode: .static, delay: 0, defaultScenario: "ok"))
+        #expect(try await store.definitions.services.last == Planned.billing(mode: .static, delay: 30))
+    }
+
+    @Test func aPlanThatDoesNotExist() async throws {
+        let store = try DefinitionStore(storage: InMemoryDefinitionStorage(definitionsWithPlans()))
+        let before = await store.definitions
+        var shown = [String]()
+
+        do {
+            try await store.applyPlan(named: "Silver path")
+        } catch {
+            // The error states the name or the identifier that no plan has.
+            print(error)
+            shown.append("\(error)")
+        }
+
+        #expect(shown == ["No plan has the name 'Silver path'."])
+        #expect(await store.definitions == before)
+    }
+
+    @Test func theDefaultPlan() async throws {
+        let stated = try definitionsWithPlans()
+        let document = try DefinitionsDocument.data(for: stated)
+        let store = try DefinitionStore(storage: FileDefinitionStorage(fileURL: storageFile))
+        let imported = try await store.importDocument(document)
+        try await store.applyPlan(named: "Error path")
+        try await store.applyPlan(named: "Mixed")
+        #expect(try await store.definitions.services.prefix(2) != Planned.goldServices().prefix(2))
+
+        if let defaultPlanID = await store.definitions.settings.defaultPlanID {
+            try await store.applyPlan(defaultPlanID)
+        }
+
+        let billing = try Planned.billing(mode: .static, delay: 30)
+        #expect(try imported.services == Planned.goldServices())
+        #expect(try DefinitionsDocument.definitions(from: document) == stated)
+        #expect(try stated.services == Planned.services().services)
+        #expect(try await store.definitions.services == Planned.goldServices().prefix(2) + [billing])
+        #expect(try FileDefinitionStorage(fileURL: storageFile).load() == stated)
+        let relaunched = try DefinitionStore(storage: FileDefinitionStorage(fileURL: storageFile))
+        #expect(await relaunched.definitions == imported)
+    }
 }
