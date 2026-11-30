@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.0-alpha.2] - 2026-11-30
+
+This pre-release splits the package into three library products. The engine has a module of its own, a module for the user interface is new, and `MockeyReduxKit` re-exports both, so an app that imports `MockeyReduxKit` needs no change.
+
+### Added
+
+- Two more library products. `MockeyReduxLib` holds the engine, so that an app can depend on the engine alone. `MockeyReduxUI` depends on it and is meant for SwiftUI screens that an app can show; it has no API yet.
+
+### Changed
+
+- The engine moved from the module `MockeyReduxKit` into the new module `MockeyReduxLib`. `MockeyReduxKit` is now an umbrella module that re-exports `MockeyReduxLib` and `MockeyReduxUI`, so an app that imports `MockeyReduxKit` has the same API as before.
+- The manifest names the package `MockeyReduxKit`, where it named it `Mockey Redux Kit`. Xcode derives the schemes `MockeyReduxKit`, `MockeyReduxKit-Package`, `MockeyReduxLib`, and `MockeyReduxUI` from the package, in the place of the one scheme `Mockey Redux Kit`.
+
 ## [1.0.0-alpha.1] - 2026-11-30
 
 This is the first pre-release of MockeyReduxKit. It takes in a definitions document that a [Mockey Redux](https://github.com/dnedrow/MockeyRedux) server exported, keeps the definitions, applies their plans, and answers a request that an app hands to it. It requires iOS 15 or later and Swift tools 6.4.
@@ -26,5 +39,6 @@ As an alpha, the package does not yet intercept the requests of an app by itself
 - **Plans:** `applyPlan(_:)` and `applyPlan(named:)` of `DefinitionStore` apply a plan of the current definitions, which puts the services that the plan names into the state of the plan. A `PlanApplyReport` names what the plan could not apply, and a plan that does not exist is a `PlanNotFound` error.
 - **Default plan:** A store applies the default plan of its definitions at every launch and after every import. Nothing of a plan is saved, so a plan lasts until another plan changes its services, until a document is imported, or until the app ends.
 
-[Unreleased]: https://github.com/dnedrow/MockeyReduxKit/compare/v1.0.0-alpha.1...HEAD
+[Unreleased]: https://github.com/dnedrow/MockeyReduxKit/compare/v1.0.0-alpha.2...HEAD
+[1.0.0-alpha.2]: https://github.com/dnedrow/MockeyReduxKit/compare/v1.0.0-alpha.1...v1.0.0-alpha.2
 [1.0.0-alpha.1]: https://github.com/dnedrow/MockeyReduxKit/releases/tag/v1.0.0-alpha.1
