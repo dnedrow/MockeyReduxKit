@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to MockeyReduxKit are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.0-alpha.1] - 2026-11-30
+
+This is the first pre-release of MockeyReduxKit. It takes in a definitions document that a [Mockey Redux](https://github.com/dnedrow/MockeyRedux) server exported, keeps the definitions, applies their plans, and answers a request that an app hands to it. It requires iOS 15 or later and Swift tools 6.4.
+
+As an alpha, the package does not yet intercept the requests of an app by itself, it forwards no request to a real service, and its API can still change before 1.0.0. `README.md` shows how to use everything in the list below.
+
+### Added
+
+- **Definitions:** The model of what Mockey Redux defines, which is `Definitions` with its services, scenarios, plans, twist configurations, and settings. Every value is immutable, `Hashable`, and `Sendable`.
+- **Definitions documents:** `DefinitionsDocument` reads a definitions document of the format version 1, and it writes definitions as such a document. The reader is as strict as the one of Mockey Redux, and a `DocumentFault` names the member that a refused document got wrong.
+- **Importing:** `DefinitionStore` holds the current definitions. `importDocument(_:)` puts the definitions of a document in the place of all definitions from before, and a document that is refused changes nothing.
+- **Storage:** `FileDefinitionStorage` keeps the imported definitions in one file from one launch of an app to the next, and it replaces that file in one step. `InMemoryDefinitionStorage` keeps them in memory, which suits UI tests. An app can also supply a `DefinitionStorage` of its own.
+- **Answering requests:** `MockeyEngine` answers a `MockRequest` in process, with the current definitions of a store, and gives a `HandledRequest`. It opens no network connection and no listener, and any number of tasks can use one engine at the same time.
+- **Routing:** A request reaches a service through one of the real URLs of that service, or through its mock URL pattern when the pattern is an absolute URL. The twist configuration that is enabled rewrites the target of the request first.
+- **Scenarios:** A service in static mode answers with its default scenario. A service in dynamic mode answers with the scenario that matches the request best, by its text criterion or by its rule set. When no scenario matches, the error scenario of the service answers, or else the universal error scenario, or else the engine itself with the status 404.
+- **Delays:** A response waits for the delay of its scenario, or else for the delay of its service, and the wait holds up no other request. A wait that is canceled ends with a `CancellationError`.
+- **Requests that the engine does not answer:** For a service in proxy mode, a service without scenarios, and a URL that no service matches, the result names the URL that the request is meant for. The app decides what becomes of such a request.
+- **Plans:** `applyPlan(_:)` and `applyPlan(named:)` of `DefinitionStore` apply a plan of the current definitions, which puts the services that the plan names into the state of the plan. A `PlanApplyReport` names what the plan could not apply, and a plan that does not exist is a `PlanNotFound` error.
+- **Default plan:** A store applies the default plan of its definitions at every launch and after every import. Nothing of a plan is saved, so a plan lasts until another plan changes its services, until a document is imported, or until the app ends.
+
+[Unreleased]: https://github.com/dnedrow/MockeyReduxKit/compare/v1.0.0-alpha.1...HEAD
+[1.0.0-alpha.1]: https://github.com/dnedrow/MockeyReduxKit/releases/tag/v1.0.0-alpha.1
