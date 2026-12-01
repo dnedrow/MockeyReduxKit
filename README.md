@@ -2,7 +2,7 @@
 
 MockeyReduxKit is a Swift package for iOS that works with the definitions of [Mockey Redux](https://github.com/dnedrow/MockeyRedux), the mock server for HTTP services: its services, scenarios, plans, and twist configurations. The package is meant to become an embedded mock engine, which answers an app's own HTTP requests on the device.
 
-So far, the package takes in a definitions document that a Mockey Redux server exported, keeps the definitions, applies their plans, and answers a request that an app hands to it. It does not yet intercept the requests of an app by itself, and it forwards no request to a real service.
+So far, the package takes in a definitions document that a Mockey Redux server exported, keeps the definitions, applies their plans, remembers the settings that are picked for a service, and answers a request that an app hands to it. It does not yet intercept the requests of an app by itself, and it forwards no request to a real service.
 
 The package is meant for debug and test builds of an app. "License" says why.
 
@@ -45,7 +45,7 @@ let imported = try await store.importDocument(document)
 let current = await store.definitions
 ```
 
-`storageFile` and `exportedFile` are file URLs that the app supplies. `imported` and `current` are values of the type `Definitions`. A value never changes: a later import or a plan gives the store a new one.
+`storageFile` and `exportedFile` are file URLs that the app supplies. `imported` and `current` are values of the type `Definitions`. A value never changes: a later import, a plan, or a pick gives the store a new one.
 
 ```swift
 for service in current.services {
@@ -53,7 +53,7 @@ for service in current.services {
 }
 ```
 
-An import also applies the default plan of the document, when the document designates one. "Applying a plan" says what that means.
+An import also applies the default plan of the document, when the document designates one. "Applying a plan" says what that means. It drops the picks that were made before as well, see "Picking a setting".
 
 ## A document that is refused
 
@@ -66,7 +66,7 @@ do {
     // The document was refused. The fault says what is wrong with it.
     print(fault)
 } catch let failure as StorageFailure {
-    // The definitions could not be saved. The failure says why.
+    // The storage could not save the definitions, or it could not drop the picks. The failure says why.
     print(failure)
 }
 ```
@@ -79,20 +79,46 @@ The document has the member 'services[0].scenarios[2].weight', which a definitio
 
 ## Where the definitions are kept
 
-A store keeps the definitions of the last import in a storage:
+A store keeps two things in a storage: the definitions of the last import, and the record of the picks that were made since. "Picking a setting" says what a pick is.
 
-- `FileDefinitionStorage` keeps them in one file, which is itself a definitions document. A save replaces the file in one step, and the definitions are there again when the app starts the next time.
-- `InMemoryDefinitionStorage` keeps them in memory, and they are gone when the process ends. A store that is created without a storage uses it, which suits UI tests:
+- `FileDefinitionStorage` keeps the definitions in one file, which is itself a definitions document, and the record in a second file beside it. A save replaces its file in one step, and both are there again when the app starts the next time.
+- `InMemoryDefinitionStorage` keeps both in memory, and they are gone when the process ends. A store that is created without a storage uses it, which suits UI tests:
 
   ```swift
   let store = try DefinitionStore()
   ```
 
-The package chooses no location for the file. The app decides where the file lies, and with that how it is protected and whether it is backed up. Keep in mind that scenarios can hold recorded responses of real services, with tokens and personal data in them.
+The package chooses no location for the files. The app decides where the file of the definitions lies, and with that how it is protected and whether it is backed up. Keep in mind that scenarios can hold recorded responses of real services, with tokens and personal data in them.
 
-An app can also supply a storage of its own, which is a type that conforms to `DefinitionStorage`.
+The record lies in the same directory, under the name of the file of the definitions with `.picks` in front of its extension: `definitions.json` gives `definitions.picks.json`. The file exists only while there are picks, and `pickRecordURL` of the storage states its place. The record holds identifiers of services and of scenarios, and no response. A directory of their own for both files is the simplest way to protect them alike and to keep both out of a backup.
 
-A storage holds the definitions as the document states them. What a plan changed is not saved, so a storage needs to know nothing of plans.
+An app can also supply a storage of its own, which is a type that conforms to `DefinitionStorage`. Such a storage keeps the definitions that it is given, and it keeps the record of picks as bytes that it gives back as they are. This one keeps both in properties, where a storage of an app keeps them with the data of that app:
+
+```swift
+struct AppStorage: DefinitionStorage {
+    private var definitions = Definitions.empty
+    private var pickRecord: Data?
+
+    func load() -> Definitions {
+        definitions
+    }
+
+    mutating func save(_ definitions: Definitions) {
+        self.definitions = definitions
+    }
+
+    // The record of picks is bytes that the storage does not read. `nil` means to keep no record.
+    func loadPickRecord() -> Data? {
+        pickRecord
+    }
+
+    mutating func savePickRecord(_ record: Data?) {
+        pickRecord = record
+    }
+}
+```
+
+A storage holds the definitions as the document states them. What a plan changed is not saved, so a storage needs to know nothing of plans, and what was picked is in the record alone.
 
 ## Answering a request
 
@@ -127,7 +153,7 @@ The engine answers as a Mockey Redux server does:
 - A service in dynamic mode answers with the scenario that matches the request best, by its text criterion or by its rule set. Only a scenario whose method restriction admits the request can match. When no scenario matches, the error scenario of the service answers, then the universal error scenario, and then the engine itself with the status 404.
 - The response waits for the delay of its scenario, or else for the delay of its service. The wait holds up no other request. `handle(_:)` throws a `CancellationError` when its task is canceled during the wait, and it throws nothing else.
 
-An import into the store and a plan that the store applied count for the requests that the engine is handed afterwards. Any number of tasks can use one engine at the same time.
+An import into the store, a plan that the store applied, and a pick count for the requests that the engine is handed afterwards. Any number of tasks can use one engine at the same time.
 
 ### The result of a request
 
@@ -154,7 +180,7 @@ An app requests the real URLs of its services, so the URL of a request is its ta
 ### What the engine does not do
 
 - It does not answer a request for a service in proxy mode, for a service without scenarios, or for a URL that no service matches. The result names the URL that the request is meant for, and the app decides what becomes of the request. The engine forwards nothing, and it registers no service for a URL that it does not know. A plan can put a service into proxy mode, and the engine then no longer answers the requests for that service.
-- It does not create, change, or delete a plan, and it saves nothing of a plan that was applied. Plans are made on a Mockey Redux server.
+- It does not create, change, or delete a plan, and it saves nothing of a plan that was applied. Plans are made on a Mockey Redux server. What a store remembers of a plan is the picks of a plan that was picked, see "Picking a setting".
 - It reads the regular expressions of rule sets with `NSRegularExpression`, whose dialect is that of ICU. Mockey Redux reads them as Java does. The two agree on the common expressions and differ in details: in ICU, `\d`, `\w`, and `\s` also match characters outside ASCII, and the flag `(?U)` of Java is not known.
 
 ## Applying a plan
@@ -212,7 +238,7 @@ No plan has the name 'Silver path'.
 
 The settings of the definitions can designate one plan as the default plan. A store applies it whenever it loads definitions:
 
-- When the store is created, it applies the default plan to the definitions of its storage. Every launch of an app therefore starts from the default plan.
+- When the store is created, it applies the default plan to the definitions of its storage. Every launch of an app therefore starts from the default plan, and the picks of the storage are applied after it.
 - After an import, it applies the default plan to the definitions of the document. `importDocument(_:)` returns the definitions with that plan applied.
 
 Definitions without a default plan stay as they were loaded. `DefinitionsDocument.definitions(from:)` reads a document and applies nothing.
@@ -231,10 +257,93 @@ That puts the services that the default plan names back into its state. A servic
 
 A plan changes the current definitions only, and nothing of it is saved:
 
-- The settings that a plan gave to services last until another plan changes them, until a document is imported, or until the app ends. A later plan leaves the services that it does not name as they are.
-- The storage holds the definitions as they were imported. The next launch starts from them, with their default plan applied.
+- The settings that a plan gave to services last until another plan or a pick changes them, until a document is imported, or until the app ends. A later plan leaves the services that it does not name as they are.
+- The storage holds the definitions as they were imported. The next launch starts from them, with their default plan applied, and with the picks after it.
 
 A plan can put a service into proxy mode. The engine does not answer a request for such a service, see "What the engine does not do".
+
+To have the settings of a plan last until the next launch, pick the plan, as the next section describes.
+
+## Picking a setting
+
+A pick is a choice for one service that the store remembers. It is meant for a screen on which a person chooses how a service answers. The choice is still there when the app starts the next time, so it also counts for the requests that an app sends while it launches.
+
+A pick names a service by its identifier, and it gives that service one of the settings that a plan gives it, which are the default scenario, the response mode, and the delay:
+
+```swift
+// The default scenario, which answers in static mode.
+try await store.pickDefaultScenario(scenarioID, for: serviceID)
+
+// The response mode.
+try await store.pickResponseMode(.static, for: serviceID)
+
+// The delay of a response in milliseconds.
+let service = try await store.pickDelay(milliseconds: 500, for: serviceID)
+```
+
+`serviceID` and `scenarioID` are identifiers as `current.services` states them. Each call returns the service as it is after the pick, and every other setting of that service stays as it is. A pick counts for the requests that an engine is handed afterwards.
+
+A plan can be picked as well, by its name or by its identifier. That changes the services as applying the plan does, and it gives the same report. What differs is that the settings of the plan are remembered:
+
+```swift
+let report = try await store.pickPlan(named: "Error path")
+try await store.pickPlan(planID)
+```
+
+### What is remembered
+
+With a `FileDefinitionStorage`, the picks are there again when the app starts the next time. A store applies them when it is created, after the default plan. A picked setting then counts in the place of the one that the document and its default plan give, and every setting that was not picked is as they give it. A store without a storage keeps its picks as long as the process lasts.
+
+A pick lasts until another pick changes the same setting of the same service, until the picks are taken back, or until a document is imported. An import drops all picks, because they were made for the definitions from before. That holds also when the same document is imported again.
+
+The picks are kept in a record beside the definitions, see "Where the definitions are kept". A record that cannot be read, or that was made for other definitions, never keeps a store from starting: the store starts without picks. A record that cannot be read keeps no document from being imported either.
+
+Picks that an import dropped stay dropped. A storage can be left with the record of an earlier document, for example when the app is ended in the middle of an import. That record counts for nothing, and an import of the earlier document removes it before it saves the definitions. An import that cannot remove it fails with a `StorageFailure` and changes nothing, because the picks of that record would count again otherwise.
+
+### Taking the picks back
+
+`resetPicks()` takes all picks back, which is what a Reset action of a screen calls:
+
+```swift
+let current = try await store.resetPicks()
+```
+
+Every service then has the settings that it would have without any pick, and the picks are gone for the next launch as well.
+
+### Picks and plans
+
+A pick and a plan that is applied with `applyPlan` are kept apart:
+
+- A plan that is applied is not remembered. It changes a picked setting as it changes any other, until the app ends, and the pick counts again at the next launch.
+- A pick remembers the picked setting only. A setting that was not picked is what the document and its default plan give at the next launch, also when a plan had changed it before.
+- `resetPicks()` takes back the picks only. What a plan gave to a service stays.
+- A plan that code applies right after it created the store is applied after the picks of that launch, so the plan counts for the services that it names.
+
+### A pick that fails
+
+A pick is saved before it takes effect, so a pick that fails changes nothing:
+
+```swift
+do {
+    try await store.pickDefaultScenario(scenarioID, for: serviceID)
+} catch let missing as ServiceNotFound {
+    // No service of the current definitions has the identifier.
+    print(missing)
+} catch let missing as ScenarioNotFound {
+    // The service has no scenario with the identifier. Only one of its own scenarios can be picked.
+    print(missing)
+} catch let failure as StorageFailure {
+    // The pick could not be saved. The failure says why.
+    print(failure)
+}
+```
+
+```text
+No service has the identifier svc-gone.
+The service has no scenario with the identifier scn-gone.
+```
+
+`pickPlan` fails with a `PlanNotFound` for a plan that the current definitions do not hold, as `applyPlan` does.
 
 ## Development
 

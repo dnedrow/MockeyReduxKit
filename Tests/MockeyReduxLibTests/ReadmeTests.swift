@@ -49,7 +49,7 @@ struct ReadmeTests {
             // The document was refused. The fault says what is wrong with it.
             print(fault)
         } catch let failure as StorageFailure {
-            // The definitions could not be saved. The failure says why.
+            // The storage could not save the definitions, or it could not drop the picks. The failure says why.
             print(failure)
         }
 
@@ -72,6 +72,23 @@ struct ReadmeTests {
         let store = try DefinitionStore()
 
         #expect(await store.definitions == Definitions.empty)
+    }
+
+    @Test func aStorageOfAnApp() async throws {
+        var storage = AppStorage()
+        let record = Data("a record of picks".utf8)
+
+        try storage.save(Sample.small())
+        storage.savePickRecord(record)
+        let kept = storage.loadPickRecord()
+        storage.savePickRecord(nil)
+
+        #expect(try storage.load() == Sample.small())
+        #expect(kept == record)
+        #expect(storage.loadPickRecord() == nil)
+        let store = try DefinitionStore(storage: AppStorage())
+        try await store.importDocument(Fixture.small.data)
+        #expect(try await store.definitions == Sample.small())
     }
 
     /// Handles a request for the URL with the code of "Answering a request", and returns the result.
@@ -270,5 +287,162 @@ struct ReadmeTests {
         #expect(try FileDefinitionStorage(fileURL: storageFile).load() == stated)
         let relaunched = try DefinitionStore(storage: FileDefinitionStorage(fileURL: storageFile))
         #expect(await relaunched.definitions == imported)
+    }
+
+    /// Returns a store that keeps the file of the tests, after it imported the definitions of the tests of
+    /// "Applying a plan". Their default plan puts `Customers` and `Orders` into static mode without a delay,
+    /// with the default scenarios `gold` and `ok`.
+    private func storeWithAFile() async throws -> DefinitionStore {
+        let store = try DefinitionStore(storage: FileDefinitionStorage(fileURL: storageFile))
+        try await store.importDocument(DefinitionsDocument.data(for: definitionsWithPlans()))
+        return store
+    }
+
+    /// Returns the services of a store that starts with a storage for the file of the tests, as an app has
+    /// them when it starts again.
+    private func servicesAfterARelaunch() async throws -> [Service] {
+        try await DefinitionStore(storage: FileDefinitionStorage(fileURL: storageFile)).definitions.services
+    }
+
+    @Test func pickingASetting() async throws {
+        let store = try await storeWithAFile()
+        let current = await store.definitions
+        let serviceID = current.services[0].id
+        let scenarioID = current.services[0].scenarios[0].id
+        #expect(try current.services == Planned.goldServices())
+
+        // The default scenario, which answers in static mode.
+        try await store.pickDefaultScenario(scenarioID, for: serviceID)
+
+        // The response mode.
+        try await store.pickResponseMode(.static, for: serviceID)
+
+        // The delay of a response in milliseconds.
+        let service = try await store.pickDelay(milliseconds: 500, for: serviceID)
+
+        #expect(try service == Planned.customers(mode: .static, delay: 500, defaultScenario: "silver"))
+        #expect(await store.definitions.services.first == service)
+        #expect(await store.definitions.services.dropFirst() == current.services.dropFirst())
+        #expect(try await servicesAfterARelaunch() == [service] + current.services.dropFirst())
+    }
+
+    @Test func pickingAPlan() async throws {
+        let store = try await storeWithAFile()
+        let planID = try #require(await store.definitions.plans.first { $0.name == "Mixed" }).id
+
+        let report = try await store.pickPlan(named: "Error path")
+        try await store.pickPlan(planID)
+
+        let picked = try [
+            Planned.customers(mode: .proxy, delay: 0, defaultScenario: "gold"),
+            Planned.orders(mode: .static, delay: 0, defaultScenario: "failed"),
+            Planned.billing(mode: .static, delay: 30)
+        ]
+        #expect(try report.plan == Planned.errorPath())
+        #expect(report.skippedItems.isEmpty)
+        #expect(await store.definitions.services == picked)
+        #expect(try await servicesAfterARelaunch() == picked)
+    }
+
+    @Test func takingThePicksBack() async throws {
+        let store = try await storeWithAFile()
+        let imported = await store.definitions
+        try await store.pickPlan(named: "Error path")
+        try await store.pickDelay(milliseconds: 500, for: imported.services[0].id)
+
+        let current = try await store.resetPicks()
+
+        #expect(current == imported)
+        #expect(await store.definitions == imported)
+        #expect(try await servicesAfterARelaunch() == imported.services)
+    }
+
+    @Test func picksAndPlans() async throws {
+        let store = try await storeWithAFile()
+        let serviceID = await store.definitions.services[0].id
+        try await store.pickDelay(milliseconds: 500, for: serviceID)
+
+        try await store.applyPlan(named: "Error path")
+        let applied = await store.definitions.services
+        let relaunched = try DefinitionStore(storage: FileDefinitionStorage(fileURL: storageFile))
+        let afterTheLaunch = await relaunched.definitions.services
+        try await relaunched.applyPlan(named: "Error path")
+        let afterThePlan = await relaunched.definitions.services
+        try await relaunched.resetPicks()
+
+        #expect(try applied.first == Planned.customers(mode: .proxy, delay: 0, defaultScenario: "gold"))
+        #expect(try afterTheLaunch.first == Planned.customers(mode: .static, delay: 500, defaultScenario: "gold"))
+        #expect(try afterTheLaunch.dropFirst() == Planned.goldServices().dropFirst())
+        #expect(afterThePlan == applied)
+        #expect(await relaunched.definitions.services == applied)
+    }
+
+    /// Picks a default scenario with the code of "A pick that fails", and returns what was printed.
+    private func shownForAPick(
+        of scenarioID: ScenarioID,
+        for serviceID: ServiceID,
+        in store: DefinitionStore
+    ) async throws -> [String] {
+        var shown = [String]()
+        do {
+            try await store.pickDefaultScenario(scenarioID, for: serviceID)
+        } catch let missing as ServiceNotFound {
+            // No service of the current definitions has the identifier.
+            print(missing)
+            shown.append("\(missing)")
+        } catch let missing as ScenarioNotFound {
+            // The service has no scenario with the identifier. Only one of its own scenarios can be picked.
+            print(missing)
+            shown.append("\(missing)")
+        } catch let failure as StorageFailure {
+            // The pick could not be saved. The failure says why.
+            print(failure)
+            shown.append("\(failure)")
+        }
+        return shown
+    }
+
+    @Test func aPickThatFails() async throws {
+        let store = try await storeWithAFile()
+        let before = await store.definitions
+        let serviceID = before.services[0].id
+        let scenarioID = before.services[0].scenarios[0].id
+
+        let noService = try await shownForAPick(of: scenarioID, for: .named("svc-gone"), in: store)
+        let noScenario = try await shownForAPick(of: .named("scn-gone"), for: serviceID, in: store)
+        let picked = try await shownForAPick(of: scenarioID, for: serviceID, in: store)
+        let noPlan = await #expect(throws: PlanNotFound.self) {
+            try await store.pickPlan(named: "Silver path")
+        }
+
+        #expect(noService == ["No service has the identifier svc-gone."])
+        #expect(noScenario == ["The service has no scenario with the identifier scn-gone."])
+        #expect(picked.isEmpty)
+        #expect(noPlan?.description == "No plan has the name 'Silver path'.")
+        #expect(await store.definitions.services.dropFirst() == before.services.dropFirst())
+        #expect(await store.definitions.services.first?.defaultScenarioID == scenarioID)
+    }
+}
+
+/// The storage of an app that "Where the definitions are kept" shows.
+private struct AppStorage: DefinitionStorage {
+    private var definitions = Definitions.empty
+    private var pickRecord: Data?
+
+    func load() -> Definitions {
+        definitions
+    }
+
+    mutating func save(_ definitions: Definitions) {
+        self.definitions = definitions
+    }
+
+    // The record of picks is bytes that the storage does not read. `nil` means to keep no record.
+    func loadPickRecord() -> Data? {
+        pickRecord
+    }
+
+    mutating func savePickRecord(_ record: Data?) {
+        pickRecord = record
     }
 }

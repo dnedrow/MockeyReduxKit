@@ -29,6 +29,49 @@ struct InMemoryDefinitionStorageTests {
 
         #expect(try storage.load() == Sample.full())
     }
+
+    @Test func aNewStorageHoldsNoRecordOfPicks() throws {
+        #expect(InMemoryDefinitionStorage().loadPickRecord() == nil)
+        #expect(try InMemoryDefinitionStorage(Sample.small()).loadPickRecord() == nil)
+    }
+
+    @Test func aStorageGivesBackTheRecordThatItWasGivenLast() {
+        var storage = InMemoryDefinitionStorage()
+
+        storage.savePickRecord(Data("first".utf8))
+        storage.savePickRecord(Data("second".utf8))
+
+        #expect(storage.loadPickRecord() == Data("second".utf8))
+    }
+
+    @Test func aStorageHoldsNoRecordAfterItWasToldToKeepNone() {
+        var storage = InMemoryDefinitionStorage()
+        storage.savePickRecord(Data("record".utf8))
+
+        storage.savePickRecord(nil)
+
+        #expect(storage.loadPickRecord() == nil)
+    }
+
+    @Test func theRecordAndTheDefinitionsOfAStorageDoNotChangeEachOther() throws {
+        var storage = try InMemoryDefinitionStorage(Sample.small())
+
+        storage.savePickRecord(Data("record".utf8))
+        try storage.save(Sample.full())
+        let afterTheSave = storage.loadPickRecord()
+        storage.savePickRecord(nil)
+
+        #expect(afterTheSave == Data("record".utf8))
+        #expect(try storage.load() == Sample.full())
+    }
+
+    @Test func aStorageInMemoryKeepsARecordWhereAnyStorageIsExpected() throws {
+        var storage: any DefinitionStorage = InMemoryDefinitionStorage()
+
+        try storage.savePickRecord(Data("record".utf8))
+
+        #expect(try storage.loadPickRecord() == Data("record".utf8))
+    }
 }
 
 /// The scenarios of the specification `definition-storage` that are about the file of a storage.

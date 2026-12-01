@@ -12,9 +12,21 @@ extension Definitions {
     /// all the same. The report names both. An item without a scenario name leaves the default scenario as it
     /// is as well, and there is nothing to report about it.
     func applying(_ plan: Plan) -> (definitions: Definitions, report: PlanApplyReport) {
+        let applied = applied(plan)
+        return (applied.definitions, applied.report)
+    }
+
+    /// Returns what applying the plan to these definitions gives, as `applying(_:)` does, together with the
+    /// settings that the items of the plan gave to services.
+    ///
+    /// Every item that was not skipped gives its service a response mode and a delay. It gives a default
+    /// scenario as well when it names a scenario of that service. The settings are in the order of the items,
+    /// so whoever adds them to picks in that order lets the last of several items for one service count.
+    func applied(_ plan: Plan) -> AppliedPlan {
         var result = self
         var skippedItems = [PlanItem]()
         var unresolvedScenarios = [UnresolvedScenario]()
+        var given = [ServicePick]()
         for item in plan.items {
             guard let service = result.service(named: item.serviceName) else {
                 skippedItems.append(item)
@@ -30,9 +42,15 @@ extension Definitions {
                 defaultScenarioID: scenario?.id ?? service.defaultScenarioID
             )
             result = result.replacing(service, with: changed)
+            let settings = PickedSettings(
+                defaultScenarioID: scenario?.id,
+                responseMode: item.responseMode,
+                delayMillis: item.delayMillis
+            )
+            given.append(ServicePick(service: service.id, settings: settings))
         }
         let report = PlanApplyReport(plan: plan, skippedItems: skippedItems, unresolvedScenarios: unresolvedScenarios)
-        return (result, report)
+        return AppliedPlan(definitions: result, report: report, given: given)
     }
 
     /// Returns these definitions with their default plan applied, as `applying(_:)` applies a plan, and the
@@ -56,6 +74,19 @@ extension Definitions {
         }
         return Definitions(services: services, plans: plans, twists: twists, settings: settings)
     }
+}
+
+/// What applying a plan to definitions gives: the definitions with the plan applied, the report of that, and
+/// the settings that the items of the plan gave to services.
+struct AppliedPlan: Hashable, Sendable {
+    /// The definitions with the plan applied.
+    let definitions: Definitions
+
+    /// What applying the plan did.
+    let report: PlanApplyReport
+
+    /// The settings that each item that was not skipped gave to its service, in the order of the items.
+    let given: [ServicePick]
 }
 
 extension Service {

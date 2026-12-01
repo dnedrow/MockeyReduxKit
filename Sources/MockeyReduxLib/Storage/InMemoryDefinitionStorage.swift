@@ -1,11 +1,13 @@
-/// A storage that keeps the definitions in memory and touches no file.
+import Foundation
+
+/// A storage that keeps the definitions and the record of picks in memory and touches no file.
 ///
-/// The definitions are gone when the process ends. A definition store that is created without a storage
-/// uses this one.
+/// Both are gone when the process ends. A definition store that is created without a storage uses this one.
 public struct InMemoryDefinitionStorage: DefinitionStorage {
     private var definitions: Definitions
+    private var pickRecord: Data?
 
-    /// Creates a storage that holds the given definitions.
+    /// Creates a storage that holds the given definitions and no record of picks.
     ///
     /// - Parameter definitions: The definitions that the storage holds until others are saved.
     public init(_ definitions: Definitions = .empty) {
@@ -22,5 +24,17 @@ public struct InMemoryDefinitionStorage: DefinitionStorage {
     /// - Parameter definitions: The definitions to keep.
     public mutating func save(_ definitions: Definitions) {
         self.definitions = definitions
+    }
+
+    /// Returns the record of picks that was saved last, or `nil` when the storage holds none.
+    public func loadPickRecord() -> Data? {
+        pickRecord
+    }
+
+    /// Keeps the record of picks in the place of the one that the storage holds, or keeps none for `nil`.
+    ///
+    /// - Parameter record: The bytes of the record, or `nil` to keep no record.
+    public mutating func savePickRecord(_ record: Data?) {
+        pickRecord = record
     }
 }
