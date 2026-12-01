@@ -16,7 +16,7 @@ struct PlansScreen: View {
     /// - Parameter openPlans: The plans that are open when the screen starts. They seed the state of the
     ///   screen once, which a preview uses. A later value does not change which plans are open.
     init(openPlans: Set<RowID<Plan>> = []) {
-        _openPlans = State(initialValue: openPlans)
+        self.openPlans = openPlans
     }
 
     var body: some View {

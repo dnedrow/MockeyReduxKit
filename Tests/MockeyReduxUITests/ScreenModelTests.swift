@@ -170,6 +170,27 @@ struct ScreenModelTests {
         #expect(model.holds(customers) == false)
     }
 
+    /// The view drops the screens of a service that is gone when the reading changes, and it shows a failure
+    /// in an alert. A navigation stack loses a change to its path that arrives while an alert is on its way
+    /// in, so the model has read the store when it states the failure.
+    @Test func aFailureIsStatedWhenTheModelHasReadTheStoreAgain() async throws {
+        let store = try Sample.store(Sample.definitions([Sample.customers()]))
+        let model = await Sample.model(for: store)
+        try await store.importDocument(Sample.document(Sample.definitions([Sample.orders()])))
+        let heldCustomersWhenStated = OSAllocatedUnfairLock<Bool?>(initialState: nil)
+        withObservationTracking {
+            _ = model.failure
+        } onChange: { [customers] in
+            let held = MainActor.assumeIsolated { model.holds(customers) }
+            heldCustomersWhenStated.withLock { $0 = held }
+        }
+
+        await model.pickResponseMode(.static, for: customers)
+
+        #expect(model.failure != nil)
+        #expect(heldCustomersWhenStated.withLock { $0 } == false)
+    }
+
     @Test func aScenarioThatTheServiceDoesNotHaveIsAFailure() async throws {
         let platinum = try Sample.scenarioID("platinum")
         let model = try await Sample.model(for: Sample.store(Sample.definitions([Sample.customers()])))

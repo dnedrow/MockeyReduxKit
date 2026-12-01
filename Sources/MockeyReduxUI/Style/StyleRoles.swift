@@ -254,6 +254,7 @@ struct LabeledValue<Label: View, Value: View>: View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: alignment, spacing: style.spacing.items) {
                 label
+                // The spacer adds no length of its own, so the spacing of the row is the spacing of the style.
                 Spacer(minLength: 0)
                 value
             }
@@ -398,6 +399,24 @@ struct TagsText: View {
         Text(Texts.tags(tags.words))
             .textRole(\.tag)
             .accessibilityLabel(Texts.tagsSentence(tags.words))
+    }
+}
+
+/// The header of a section that names a definition, such as the service of a list of scenarios.
+///
+/// A list of a system without Liquid Glass shows its headers in capital letters. A name is shown as the
+/// definitions state it, so this header keeps its letters as they are.
+struct DefinitionHeader: View {
+    private let name: String
+
+    /// Creates the header for the name of a definition.
+    init(_ name: String) {
+        self.name = name
+    }
+
+    var body: some View {
+        Text(name)
+            .textCase(nil)
     }
 }
 

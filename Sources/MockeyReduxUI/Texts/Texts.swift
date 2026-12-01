@@ -36,6 +36,9 @@ extension Texts {
 
     /// The action that closes the view when an app presents it.
     static let done = "Done"
+
+    /// The action that puts the keyboard away. It is no Done action, which closes the view.
+    static let hideKeyboard = "Hide Keyboard"
 }
 
 // MARK: - Response modes
@@ -82,6 +85,11 @@ extension Texts {
 
     static let noServicesTitle = "No Services"
     static let noServicesDescription = "Services come with a definitions document that the app imports."
+
+    /// What a screen of a service says when the definitions no longer hold the service. The stack drops such
+    /// a screen, so the text shows while the screen goes away.
+    static let serviceIsGoneTitle = "Service Is Gone"
+    static let serviceIsGoneDescription = "The current definitions no longer hold this service."
 
     static let mockURLPattern = "Mock URL Pattern"
     static let realURLs = "Real URLs"
@@ -318,6 +326,11 @@ extension Texts {
     static func unresolvedScenario(scenarioName: String, serviceName: String) -> String {
         "\(scenarioName) names no scenario of \(serviceName), so the service kept its default scenario."
     }
+
+    /// Returns sentences as one text, each on a line of its own.
+    static func lines(_ sentences: [String]) -> String {
+        sentences.joined(separator: "\n")
+    }
 }
 
 // MARK: - Picks
@@ -374,5 +387,20 @@ extension Texts {
 
     /// The action that closes the alert of a failure.
     static let acknowledge = "OK"
+
+    /// Returns the title of the alert of a failure, which says what was tried. The alert is shown for a
+    /// failure only, so it has no title without one.
+    static func alertTitle(for failure: Failure?) -> String {
+        failure?.title ?? ""
+    }
 }
+
+#if DEBUG
+// MARK: - Previews
+
+extension Texts {
+    /// The button of a preview that presents the view over itself, as an app does.
+    static let showScreens = "Show the Screens"
+}
+#endif
 #endif

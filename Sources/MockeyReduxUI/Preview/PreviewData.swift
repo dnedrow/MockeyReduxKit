@@ -214,8 +214,8 @@ enum PreviewData {
     }
 }
 
-/// Shows a screen in a preview: in a navigation stack, with a model that has read a store of the preview
-/// data, and with a router.
+/// Shows a screen in a preview: as the first screen of a navigation stack, with a model that has read a store
+/// of the preview data, and with a router.
 struct PreviewHost<Content: View>: View {
     @Environment(\.style) private var style
     @State private var model: ScreenModel?
@@ -246,12 +246,14 @@ struct PreviewHost<Content: View>: View {
 
     var body: some View {
         NavigationStack {
-            if let model {
+            if model != nil {
                 content
-                    .environment(model)
-                    .environment(router)
+                    .routeDestinations()
             }
         }
+        // A pushed screen is no part of the first screen, so the stack is given the model and the router.
+        .environment(model)
+        .environment(router)
         .tint(style.tint)
         .environment(\.locale, Texts.locale)
         .task {

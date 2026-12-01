@@ -168,7 +168,7 @@ Every mark that is a symbol without a text SHALL have a text for assistive techn
 - **THEN** it says that the scenario is the default scenario
 
 ### Requirement: The texts are in English
-The texts that the screens state SHALL be in English, whatever the language of the app and of the device is, and the screens SHALL NOT take a text from the localizations of the app. They SHALL lay out from left to right. The names and the texts of definitions SHALL be shown as the definitions state them.
+The texts that the screens state SHALL be in English, whatever the language of the app and of the device is, and the screens SHALL NOT take a text from the localizations of the app. The content of each screen SHALL lay out from left to right. The screens SHALL leave the direction of the bars that the system supplies, such as the tab bar and the navigation bar, to the app. The names and the texts of definitions SHALL be shown as the definitions state them.
 
 #### Scenario: App in another language
 - **GIVEN** an app that runs in German, and whose own localization holds a German text for `Services`
@@ -183,4 +183,10 @@ The texts that the screens state SHALL be in English, whatever the language of t
 #### Scenario: Device with a language that is written from right to left
 - **GIVEN** a device whose language is written from right to left
 - **WHEN** the app shows the view
-- **THEN** the screens lay out from left to right
+- **THEN** the content of each screen lays out from left to right
+- **AND** the tab bar and the navigation bar are laid out as the system lays them out for that language
+
+#### Scenario: Screen that a stack pushes on such a device
+- **GIVEN** a device whose language is written from right to left
+- **WHEN** a person opens the Service settings screen of a service
+- **THEN** the content of that screen lays out from left to right, and its texts read as they do on any other device

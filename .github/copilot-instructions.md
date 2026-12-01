@@ -4,7 +4,7 @@
 
 - This repository is a Swift Package Manager library. There is no Xcode project or application target.
 - The library is for iOS only, and `Package.swift` declares iOS 18 as its platform. A Mac only builds the package and runs its tests.
-- The package has three public library targets, which are also its library products. `MockeyReduxLib` under `Sources/MockeyReduxLib` is the engine. `MockeyReduxUI` under `Sources/MockeyReduxUI` depends on the engine and is meant for SwiftUI screens; it has no screens yet. `MockeyReduxKit` under `Sources/MockeyReduxKit` is the umbrella module, which re-exports the other two with `@_exported import` and has no code of its own. The package and its repository are named MockeyReduxKit as well.
+- The package has three public library targets, which are also its library products. `MockeyReduxLib` under `Sources/MockeyReduxLib` is the engine. `MockeyReduxUI` under `Sources/MockeyReduxUI` depends on the engine and has the SwiftUI screens that an app can show; `MockeyView` is its one public type. `MockeyReduxKit` under `Sources/MockeyReduxKit` is the umbrella module, which re-exports the other two with `@_exported import` and has no code of its own. The package and its repository are named MockeyReduxKit as well.
 - The package has two Swift Testing test targets. `MockeyReduxLibTests` under `Tests/MockeyReduxLibTests` depends on `MockeyReduxLib` and tests the engine. `MockeyReduxUITests` under `Tests/MockeyReduxUITests` depends on `MockeyReduxUI` and `MockeyReduxLib` and tests the screens.
 - Every source file of `MockeyReduxUI` and of `MockeyReduxUITests` is wrapped in `#if os(iOS)` and has nothing in an `#else`. A Mac builds the package for macOS, where the screens do not compile, so it compiles both targets without declarations.
 - The package uses Swift tools version 6.4 and enables the `ApproachableConcurrency` upcoming feature for every target.
@@ -57,6 +57,8 @@ Keep generated SwiftPM output under `.build/`; it is ignored by Git and should n
 - Add the implementation and the public API of the engine under `Sources/MockeyReduxLib`, and user interface code under `Sources/MockeyReduxUI`; add the tests of the engine under `Tests/MockeyReduxLibTests`, and the tests of the screens under `Tests/MockeyReduxUITests`. Add no code under `Sources/MockeyReduxKit`, which only re-exports the other two modules.
 - Wrap every source file of `MockeyReduxUI` and of `MockeyReduxUITests` in `#if os(iOS)`, and put nothing in an `#else`. The condition names the one platform of the library: it is not a code path for another one.
 - Use Swift Testing (`import Testing`, `@Test`, and `#expect`) rather than XCTest for new tests.
+- In `MockeyReduxUI`, state every color, font, spacing value, symbol name, and button style in `Style/Style.swift`, and every text that a screen shows in `Texts/Texts.swift`. A screen names a role of the style and a text of `Texts`, and it states no value of its own. Map a route to its screen in `Navigation/RouteDestinations.swift` only.
+- Keep `MockeyView`, its initializer, and its `body` the only public declarations of `MockeyReduxUI`.
 - Preserve the package’s concurrency settings when adding targets or moving code: every target currently opts into `ApproachableConcurrency`.
 - Keep package dependency and plugin changes in `Package.swift`, and commit the corresponding lockfile update in `Package.resolved`.
 - Treat strict SwiftLint as a required check. The checked-in `.swiftlint.baseline` is empty, so new violations should be fixed rather than added to a baseline.

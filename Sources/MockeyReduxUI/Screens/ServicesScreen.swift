@@ -18,7 +18,7 @@ struct ServicesScreen: View {
     /// - Parameter searchText: The search text that the screen starts with. It seeds the state of the screen
     ///   once, which a preview uses. A later value does not change the search text.
     init(searchText: String = "") {
-        _searchText = State(initialValue: searchText)
+        self.searchText = searchText
     }
 
     var body: some View {

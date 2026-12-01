@@ -78,7 +78,8 @@ extension Style {
             servicesFlow: "server.rack",
             plansFlow: "list.bullet.clipboard",
             picksFlow: "pin",
-            scenarios: "list.bullet"
+            scenarios: "list.bullet",
+            hideKeyboard: "keyboard.chevron.compact.down"
         )
     )
 }
@@ -268,11 +269,14 @@ extension Style {
         /// The symbol of the screen that says that a service has no scenario.
         var scenarios: String
 
+        /// The symbol of the action that puts the keyboard away.
+        var hideKeyboard: String
+
         /// Every name of a symbol that the style holds.
         var all: [String] {
             [
                 proxyMode, staticMode, dynamicMode, picked, defaultScenario, defaultPlan, errorScenario,
-                completeOutcome, incompleteOutcome, servicesFlow, plansFlow, picksFlow, scenarios
+                completeOutcome, incompleteOutcome, servicesFlow, plansFlow, picksFlow, scenarios, hideKeyboard
             ]
         }
 

@@ -2,7 +2,7 @@
 
 MockeyReduxKit is a Swift package for iOS that works with the definitions of [Mockey Redux](https://github.com/dnedrow/MockeyRedux), the mock server for HTTP services: its services, scenarios, plans, and twist configurations. The package is meant to become an embedded mock engine, which answers an app's own HTTP requests on the device.
 
-So far, the package takes in a definitions document that a Mockey Redux server exported, keeps the definitions, applies their plans, remembers the settings that are picked for a service, and answers a request that an app hands to it. It does not yet intercept the requests of an app by itself, and it forwards no request to a real service.
+So far, the package takes in a definitions document that a Mockey Redux server exported, keeps the definitions, applies their plans, remembers the settings that are picked for a service, and answers a request that an app hands to it. It also has SwiftUI screens on which a person picks those settings and applies the plans. It does not yet intercept the requests of an app by itself, and it forwards no request to a real service.
 
 The package is meant for debug and test builds of an app. "License" says why.
 
@@ -15,9 +15,9 @@ The package has three library products, and each has the name of the module to i
 
 - `MockeyReduxKit` re-exports the other two, so `import MockeyReduxKit` gives an app the engine and the user interface. A target of an app or of another package depends on it with `.product(name: "MockeyReduxKit", package: "MockeyReduxKit")`.
 - `MockeyReduxLib` is the engine, which the rest of this document describes. An app that shows no screens of the package can depend on it alone.
-- `MockeyReduxUI` is meant for SwiftUI screens that an app can show. It depends on `MockeyReduxLib`, and it has no screens yet.
+- `MockeyReduxUI` has the SwiftUI screens that an app can show, which "Showing the screens" describes. It depends on `MockeyReduxLib`.
 
-The examples below import `MockeyReduxLib`. They work the same way with `import MockeyReduxKit`.
+The examples below import `MockeyReduxLib`, and the one of "Showing the screens" imports `MockeyReduxUI` as well. They work the same way with `import MockeyReduxKit`.
 
 ## Importing a definitions document
 
@@ -370,6 +370,71 @@ The service has no scenario with the identifier scn-gone.
 ```
 
 `pickPlan` fails with a `PlanNotFound` for a plan that the current definitions do not hold, as `applyPlan` does.
+
+## Showing the screens
+
+`MockeyReduxUI` has the screens on which a person chooses how the services answer. `MockeyView` is the one public type of the module: a SwiftUI view for a definition store. Create it for the store that the engine of the app uses, so that a choice on a screen counts for the requests that the engine is handed afterwards:
+
+```swift
+import MockeyReduxLib
+import MockeyReduxUI
+import SwiftUI
+
+struct DebugMenu: View {
+    let store: DefinitionStore
+    @State private var showsMockey = false
+
+    var body: some View {
+        Button("Mock Services") {
+            showsMockey = true
+        }
+        .sheet(isPresented: $showsMockey) {
+            MockeyView(store: store)
+        }
+    }
+}
+```
+
+The app decides where the view is shown:
+
+- The usual way is to present the view over the content of the app, in a sheet or in a full-screen cover. The first screen of each tab then has a Done button that closes the view.
+- The view can also be a part of the content of the app, such as the content of a tab. It has no Done button then, and it brings its own tab bar with it.
+- The view cannot be pushed onto a navigation stack of the app, because it has navigation stacks of its own. A link that has the view as its destination shows nothing.
+
+The view has three tabs:
+
+- **Services** lists the services of the current definitions, and its search field finds a service by its name, its URLs, and its tags. A service opens its settings, on which a person picks the response mode, the default scenario, and the delay of that service.
+- **Plans** lists the plans with their items. A person applies a plan or picks it, and the screen then shows the report of the plan.
+- **Picks** lists the services that have picks, with what is picked for each, and it takes all picks back. The tab shows the number of those services as its badge.
+
+A setting that a person chooses on a screen is a pick, as "Picking a setting" describes, so it is remembered. A plan that a person picks is remembered as well, and a plan that a person applies is not, as "How long a plan lasts" describes. The screens change the store in no other way, and showing them changes nothing.
+
+### When the screens read the store
+
+A store sends no notification of a change, so the screens show the store as they last read it. They read it at these times:
+
+- When the view appears
+- When a tab is selected
+- When the app becomes active again
+- When a person pulls down on a list
+- After every pick, plan, and reset of the screens
+
+A change that the app makes in code while the screens are shown, such as an import, shows with the next of those readings. A screen of a service that the current definitions no longer hold goes away then.
+
+### How the screens look
+
+The screens are made of the standard components of SwiftUI with the fonts of the system, so they follow the text size, the appearance, and the accessibility settings of the device. On iOS 26 and later, their controls have Liquid Glass: the bars and the standard controls get it from the system, and the buttons of the screens have the glass button styles. On iOS 18, the buttons have the bordered button styles.
+
+The controls have the tint of the package and not the accent color of the app. The texts of the screens are in English, whatever the language of the app is, and the content of each screen lays out from left to right. The bars of the system, such as the tab bar and the navigation bar, follow the language and the direction of the app.
+
+### The store of the view
+
+The view keeps the store that it was created for. A view that is created again at the same place with another store still shows the first one. To show another store, give the view an identity of that store:
+
+```swift
+MockeyView(store: store)
+    .id(ObjectIdentifier(store))
+```
 
 ## Development
 

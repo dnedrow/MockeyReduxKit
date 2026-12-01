@@ -4,7 +4,7 @@
 
 MockeyReduxKit is a Swift package for iOS. It is meant to become an embedded mock engine: it answers an app's own HTTP requests on the device, from the definitions that Mockey Redux manages.
 
-- The package has three library targets and two test targets. `MockeyReduxLib`, under `Sources/MockeyReduxLib`, is the engine. `MockeyReduxUI`, under `Sources/MockeyReduxUI`, depends on the engine and is meant for SwiftUI screens that an app can show; it has no screens yet. `MockeyReduxKit`, under `Sources/MockeyReduxKit`, is the umbrella module: it re-exports the other two and has no code of its own. `MockeyReduxLibTests`, under `Tests/MockeyReduxLibTests`, tests the engine, and `MockeyReduxUITests`, under `Tests/MockeyReduxUITests`, tests the screens. There is no Xcode project.
+- The package has three library targets and two test targets. `MockeyReduxLib`, under `Sources/MockeyReduxLib`, is the engine. `MockeyReduxUI`, under `Sources/MockeyReduxUI`, depends on the engine and has the SwiftUI screens that an app can show; `MockeyView` is its one public type. `MockeyReduxKit`, under `Sources/MockeyReduxKit`, is the umbrella module: it re-exports the other two and has no code of its own. `MockeyReduxLibTests`, under `Tests/MockeyReduxLibTests`, tests the engine, and `MockeyReduxUITests`, under `Tests/MockeyReduxUITests`, tests the screens. There is no Xcode project.
 - The package and its repository are named MockeyReduxKit. Each library target is also a library product and a module of the same name, which is what an app imports.
 - The library is for iOS only. It is not used on macOS: a Mac only builds the package and runs its tests.
 - The definitions and their document format come from Mockey Redux (`mockey-kt`, <https://github.com/dnedrow/MockeyRedux>), which is the reference for what they mean.
@@ -15,6 +15,8 @@ MockeyReduxKit is a Swift package for iOS. It is meant to become an embedded moc
 - The package uses Swift tools version 6.4. Keep the `ApproachableConcurrency` upcoming feature on every target.
 - Put the code and the public API of the engine in `Sources/MockeyReduxLib`, and its tests in `Tests/MockeyReduxLibTests`. Put user interface code in `Sources/MockeyReduxUI`, and the tests of the screens in `Tests/MockeyReduxUITests`. Put no code in `Sources/MockeyReduxKit`, which only re-exports the other two modules.
 - Use Swift Testing (`import Testing`, `@Test`, and `#expect`) for tests, not XCTest.
+- In `MockeyReduxUI`, state every color, font, spacing value, symbol name, and button style in `Style/Style.swift`, and every text that a screen shows in `Texts/Texts.swift`. A screen names a role of the style and a text of `Texts`, and it states no value of its own. Map a route to its screen in `Navigation/RouteDestinations.swift` only.
+- Keep `MockeyView`, its initializer, and its `body` the only public declarations of `MockeyReduxUI`.
 - Do not add features or code paths for macOS.
 - Wrap every source file of `MockeyReduxUI` and of `MockeyReduxUITests` in `#if os(iOS)`, and put nothing in an `#else`. A Mac builds the package for macOS, where the screens do not compile, so it compiles both targets without declarations. The condition names the one platform of the library: it is not a code path for another one.
 - Change dependencies and plugins in `Package.swift`, and commit the update of `Package.resolved` with them.

@@ -132,6 +132,8 @@ The view creates a `ScreenModel` for the store and a `Router`, keeps both as pri
 
 The view reads `isPresented` and `dismiss` from the environment, outside of its tab view. When the view is presented, it gives the first screen of every stack a Done button as the confirmation action of the toolbar. A pushed screen has the back button of the stack. A view that is no presentation gets no Done button.
 
+The view cannot be pushed onto a navigation stack of the app. Each of its tabs has a navigation stack with a path of its own, and SwiftUI does not nest such a stack in another one: on iOS 18.6 and on iOS 27.0, a link of the app that has the view as its destination shows nothing. The documentation comment and `README.md` say so. As the content of a tab of the app, the view shows its own tab bar above the one of the app.
+
 The model and the router are state of the view, so a view that is created again at the same place with another store keeps the first store. The documentation comment says so, and it names `id(_:)` as the way to show another store.
 
 *Alternatives:* A public model that the app creates and hands to the view would let the app read what the screens read. It doubles the public API for a need that nobody has yet. A modifier that presents the screens would decide how they are presented, which is the app's decision.
@@ -166,7 +168,7 @@ The tab view takes its selection from `selectedFlow` and declares its tabs with 
 
 A path is an array of routes and no `NavigationPath`, so the router and its tests can read what a stack shows. Each flow has a stored path of its own, so a push on one tab does not invalidate the stacks of the other two.
 
-A route states the identifier of its service and not the service. A screen looks its service up in the reading of the model, so it shows the service as the store states it now, and the route stays valid when the service changes. `prune(keeping:)` cuts each path at the first route whose service the definitions no longer hold. The view calls it after every reading of the store, which gives the requirement "A screen whose service is gone" of `screen-navigation`.
+A route states the identifier of its service and not the service. A screen looks its service up in the reading of the model, so it shows the service as the store states it now, and the route stays valid when the service changes. `prune(keeping:)` cuts each path at the first route whose service the definitions no longer hold. The view calls it whenever a reading changed what the model holds, which gives the requirement "A screen whose service is gone" of `screen-navigation`. A reading that changed nothing took no service away. A screen of a service can be drawn once more before its stack drops it. It then shows a `ContentUnavailableView` that says that the service is gone, and no setting.
 
 A screen opens the next one with a `NavigationLink` that carries a route. The functions of the router are for navigation in code: `prune(keeping:)` is the first such use, and `show(_:in:)`, `pop(in:)`, and `popToRoot(_:)` select a tab and change its stack without a tap.
 
@@ -177,17 +179,23 @@ A screen opens the next one with a `NavigationLink` that carries a route. The fu
 ```swift
 extension View {
     func routeDestinations() -> some View {
-        navigationDestination(for: Route.self) { route in
-            switch route {
-            case .serviceSettings(let id): ServiceSettingsScreen(serviceID: id)
-            case .scenarios(let id): ScenariosScreen(serviceID: id)
+        leftToRightContent()
+            .navigationDestination(for: Route.self) { route in
+                Group {
+                    switch route {
+                    case .serviceSettings(let id): ServiceSettingsScreen(serviceID: id)
+                    case .scenarios(let id): ScenariosScreen(serviceID: id)
+                    }
+                }
+                .leftToRightContent()
             }
-        }
     }
 }
 ```
 
 The first screen of each of the three stacks gets this modifier. SwiftUI asks for the destinations of each stack, and the mapping itself exists once. Every stack can therefore show every route, which is how the Picks tab opens the Service settings screen of a service.
+
+Every screen passes through this modifier, as the first screen of a stack or as the screen of a route. It is therefore also the one place that gives the content of a screen its layout direction, which "The texts are plain strings in one place" explains.
 
 *Alternatives:* A destination beside each link spreads the mapping over the screens, and a route that is pushed in code would find no destination on a stack whose screens do not declare it.
 
@@ -213,7 +221,7 @@ final class ScreenModel {
 
 `refresh()` reads the definitions and the picks in one step. An extension of `DefinitionStore` in `MockeyReduxUI` declares a function that is isolated to the actor and returns both, so the two belong together and the engine needs no API for it. Until its first reading, the model says that it has read nothing, so a screen states no empty state for a store that it has not read yet. A reading that states what the model shows already changes nothing, so no screen is drawn again for it.
 
-Every function that changes something calls the store, and it reads the store again afterwards, whether the call succeeded or failed. A failure sets `failure` to the explanation of the error, which every error of the engine has as its `localizedDescription`. The screens then show what the store holds, which is the requirement "A failure is shown, and the screens show what the store holds". The three functions that pick a setting return whether the pick was made.
+Every function that changes something calls the store, and it reads the store again afterwards, whether the call succeeded or failed. A failure sets `failure` to the explanation of the error, which every error of the engine has as its `localizedDescription`. The model sets it after that reading and not before: the reading is what drops the screens of a service that is gone, and a navigation stack loses a change to its path that arrives while an alert is on its way in. With the failure after the reading, the two reach the view in one step. The screens then show what the store holds, which is the requirement "A failure is shown, and the screens show what the store holds". The three functions that pick a setting return whether the pick was made.
 
 The model derives the rows of the lists once for each reading and not in a `body`: the rows of the services, of the scenarios of a service, of the plans, and of the picks. A row states what the screen shows and what the search looks at.
 
@@ -233,7 +241,7 @@ The tests of the model use a `DefinitionStore` with in-memory storage, and custo
 | The person pulls down on a list | `refreshable` of each list |
 | After a pick, a plan, and a reset of the screens | The functions of the model |
 
-After each reading, the view prunes the paths of the router. The store sends no notification, by decision 10 of the owner, so a change that the app makes while a screen is showing appears at the next reading.
+After each reading that changed what the model holds, the view prunes the paths of the router. The store sends no notification, by decision 10 of the owner, so a change that the app makes while a screen is showing appears at the next reading.
 
 *Alternatives:* Asking the store for its revision at short intervals would show such a change within a second, with a timer that runs as long as the view is shown. A stream of changes from the store is the right tool, and it is a change to the engine that the owner left for later.
 
@@ -299,7 +307,7 @@ The screen is a `Form` with the service at its top, then the response mode with 
 - **Default scenario**: A `NavigationLink` with the route of the Scenarios screen, which shows the name of the default scenario. A service without scenarios gets a text in its place.
 - **Delay**: A `TextField` with a number pad and a `Stepper` with steps of 100 ms, both on one draft. The draft belongs to a small observable editor that the screen keeps as state, so that the tests can drive it without a view and with a short pause. The draft takes the delay of the service when the screen appears and whenever that delay changes in a reading. A change by the person is brought into the range from 0 to 60,000. The editor picks the delay when the draft has been the same for 400 ms and differs from the delay of the service: each change cancels the task that waits and starts a new one. A draft that still waits is picked when the screen goes away. A pick that fails puts the draft back to the delay of the service.
 
-The field of the delay is empty when the person begins to type, and its prompt shows the draft. A tap puts the cursor before or behind the digits of a field, depending on where it lands, and digits that are typed before the old ones state another delay than the person means. An empty field has no old digits. While the person types, the field shows what they typed, also a delay above the range. When the pause is over, the field shows the draft. The editor does not correct the text while the field reports it, because SwiftUI does not draw a field again whose corrected text is the text that the field had before. The digits of every script count. A text without a digit states no delay: nothing is picked for it, and the field shows the delay again when the person leaves it. A number pad has no key that ends the typing, so the navigation bar has a Done button while the field has the focus, and scrolling the form puts the keyboard away.
+The field of the delay is empty when the person begins to type, and its prompt shows the draft. A tap puts the cursor before or behind the digits of a field, depending on where it lands, and digits that are typed before the old ones state another delay than the person means. An empty field has no old digits. While the person types, the field shows what they typed, also a delay above the range. When the pause is over, the field shows the draft. The editor does not correct the text while the field reports it, because SwiftUI does not draw a field again whose corrected text is the text that the field had before. The digits of every script count. A text without a digit states no delay: nothing is picked for it, and the field shows the delay again when the person leaves it. A number pad has no key that ends the typing, so the navigation bar has a button that hides the keyboard while the field has the focus, and scrolling the form puts the keyboard away. The button shows a symbol and is named Hide Keyboard for assistive technologies. It is not named Done, because Done closes the view on the first screen of a flow.
 
 Each setting is a row with a label and a value, which the style lays out. The menu and the stepper state their labels to assistive technologies themselves. Their own labels are therefore not shown, and the label that is shown is hidden from assistive technologies. The form has the identity of its service, so the state of one service is never shown for another.
 
@@ -331,7 +339,7 @@ Without picks, the screen shows neither the list nor the button. `ContentUnavail
 
 ### One alert shows a failure
 
-`MockeyView` shows `failure` of the model in one alert, with the overload that takes an optional item. The title says what was tried, and the message is the explanation of the error. Closing the alert clears the failure.
+`MockeyView` shows `failure` of the model in one alert, with the overload that takes an optional item. The title says what was tried, and the message is the explanation of the error. Closing the alert clears the failure. The alert is on the tab view, so it shows over every tab, and the screens behind it show what the store holds by then, because the model states a failure after its reading.
 
 ### The style is one value with roles
 
@@ -370,6 +378,7 @@ The first values use the colors of the system, which follow the appearance and t
 | Button that destroys something | `red` |
 | Content that the person cannot use | 40 % of its opacity |
 | Screen that says that a service has no scenario | Symbol `list.bullet` |
+| Button that hides the keyboard | Symbol `keyboard.chevron.compact.down` |
 | Everything of a plan was applied | `green`, symbol `checkmark.circle.fill` |
 | A plan with skipped items or unresolved scenario names | `orange`, symbol `exclamationmark.triangle.fill` |
 | Status code of a scenario | `green` from 200, `blue` from 300, `orange` from 400, `red` from 500, `gray` otherwise |
@@ -410,13 +419,15 @@ Marks, tags, and rows are content. They get no `glassEffect`, and nothing that o
 
 ### The texts are plain strings in one place
 
-`Texts.swift` holds every text of the screens as a constant or as a function that returns a `String`, such as the text for a delay. A screen gives SwiftUI those strings and no literal. SwiftUI shows a string as it is and looks up nothing, so no text comes from the localizations of the app. `MockeyView` sets the locale of its content to `en_US` and the layout direction to left to right, so numbers and the order of a row match the English texts.
+`Texts.swift` holds every text of the screens as a constant or as a function that returns a `String`, such as the text for a delay. A screen gives SwiftUI those strings and no literal. SwiftUI shows a string as it is and looks up nothing, so no text comes from the localizations of the app. `MockeyView` sets the locale of its content to `en_US`, and the content of each screen lays out from left to right, so numbers and the order of a row match the English texts.
 
-The texts that the system supplies for its own controls, such as the back button and the Cancel button of a search, follow the language of the app. `screen-style` requires English of the texts that the screens state.
+The layout direction is set on the content of each screen, by the modifier that maps the routes: on the first screen of a stack, and on every screen that a route shows. It is not set around a navigation stack or around the tab view. A screen that a stack pushes takes its direction from the stack and not from the first screen, so each screen is given the direction itself. A direction that is set around a stack reaches the bars of the system only in part: in an app that is written from right to left, the back button then sits on the left with an indicator that points to the right, and a list that changes while it is pushed, as the form of the Service settings screen does when it creates the editor of the delay, is drawn mirrored, texts included. With the direction on the content, the tab bar, the navigation bar, and the place of the Done button follow the direction of the app, as the system lays them out.
+
+The texts that the system supplies for its own controls, such as the back button and the Cancel button of a search, follow the language of the app, and the bars that the system supplies follow its direction. `screen-style` requires English of the texts that the screens state, and left to right of the content of the screens.
 
 When the screens get more languages, the constants become `LocalizedStringResource` values with the bundle of the module, and the module gets a String Catalog. The screens do not change for that.
 
-*Alternatives:* Literals are the usual way, and each is looked up in the catalog of the app: an app that runs in German and has a text for `Services` would show one German tab. A String Catalog in the module with the bundle on every text is right for a library with several languages. For one language it adds resources, a default localization in the manifest, and a catalog to keep in step.
+*Alternatives:* Literals are the usual way, and each is looked up in the catalog of the app: an app that runs in German and has a text for `Services` would show one German tab. A String Catalog in the module with the bundle on every text is right for a library with several languages. For one language it adds resources, a default localization in the manifest, and a catalog to keep in step. The layout direction around the tab view states it once, and it is what mirrors a pushed form and turns the back indicator the wrong way. No direction at all is the simplest, and it puts the value of a row on the left of its English label in an app that is written from right to left.
 
 ### Dynamic Type and the iPad come from the standard components
 
@@ -464,6 +475,8 @@ Tests/MockeyReduxUITests/
 - [A view that is created again with another store keeps the first store] → The documentation comment of `MockeyView` says so and names `id(_:)`.
 - [Definitions with hundreds of services and long response bodies] → The rows are derived once for each reading, the lists are lazy, and no screen shows a response body.
 - [The names of the symbols are texts, and a symbol that does not exist draws nothing] → A test checks every symbol of the style on the simulator.
+- [An app pushes the view onto a navigation stack of its own, and nothing is shown] → The documentation comment of `MockeyView` and `README.md` say that the view is presented or given a place of its own, and that it cannot be pushed.
+- [In an app that is written from right to left, the bars of the system and the content of a screen have two directions] → Each is laid out as a whole, and nothing is drawn mirrored. The direction is set in one modifier, so a later decision for one direction is one change.
 
 ## Migration Plan
 

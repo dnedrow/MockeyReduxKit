@@ -15,6 +15,8 @@ struct ScenariosScreen: View {
         Group {
             if let detail = model.rows.detail(of: serviceID) {
                 ScenarioList(detail: detail)
+            } else {
+                GoneServiceView()
             }
         }
         .navigationTitle(Texts.scenariosTitle)
@@ -41,8 +43,7 @@ private struct ScenarioList: View {
                         ScenarioButton(row: row, serviceID: detail.id)
                     }
                 } header: {
-                    Text(detail.name)
-                        .textCase(nil)
+                    DefinitionHeader(detail.name)
                 }
             }
         }

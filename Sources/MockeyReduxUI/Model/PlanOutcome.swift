@@ -55,7 +55,7 @@ struct PlanOutcome: Hashable, Sendable {
 
     /// The sentences about the items of the plan as one text, each on a line of its own.
     var detail: String {
-        sentences.joined(separator: "\n")
+        Texts.lines(sentences)
     }
 }
 #endif

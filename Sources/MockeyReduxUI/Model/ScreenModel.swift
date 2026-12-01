@@ -125,22 +125,28 @@ final class ScreenModel {
 
     /// Makes a change to the store, and reads the store afterwards, whether the change succeeded or failed.
     ///
+    /// A failure is stated together with the reading that follows it, and not before. The view drops the
+    /// screens of a service that is gone when the reading changes, and it shows the failure in an alert. A
+    /// navigation stack loses a change to its path that arrives while an alert is on its way in, so the two
+    /// reach the view in one step.
+    ///
     /// - Parameters:
     ///   - title: What is tried, for the failure.
     ///   - change: The change.
     /// - Returns: Whether the change succeeded.
     @discardableResult
     private func attempt(_ title: String, _ change: (DefinitionStore) async throws -> Void) async -> Bool {
-        let succeeded: Bool
+        var failed: Failure?
         do {
             try await change(store)
-            succeeded = true
         } catch {
-            failure = Failure(title: title, message: error.localizedDescription)
-            succeeded = false
+            failed = Failure(title: title, message: error.localizedDescription)
         }
         await refresh()
-        return succeeded
+        if let failed {
+            failure = failed
+        }
+        return failed == nil
     }
 
     /// Shows a reading of the store. A reading that states what the model shows already changes nothing, so

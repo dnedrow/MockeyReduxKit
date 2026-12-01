@@ -61,6 +61,11 @@ struct TextsTests {
         #expect(sentence.contains("platinum names no scenario of Customers"))
     }
 
+    @Test func theSentencesOfAnOutcomeAreOneTextWithALineForEach() {
+        #expect(Texts.lines(["Every item was applied."]) == "Every item was applied.")
+        #expect(Texts.lines(["One.", "Two."]) == "One.\nTwo.")
+    }
+
     // What assistive technologies read on the Plans screen
 
     @Test func anItemOfAPlanIsReadAsOneSentence() {
@@ -147,6 +152,15 @@ struct TextsTests {
         )
 
         #expect(sentence == "Customers copy, proxy mode, an earlier service has this identifier")
+    }
+
+    // Failures
+
+    @Test func theAlertOfAFailureIsTitledWithWhatWasTried() {
+        let failure = Failure(title: Texts.couldNotPickDelay, message: "No service has the identifier svc-gone.")
+
+        #expect(Texts.alertTitle(for: failure) == "Could Not Pick the Delay")
+        #expect(Texts.alertTitle(for: nil).isEmpty)
     }
 
     // Definitions that share an identifier

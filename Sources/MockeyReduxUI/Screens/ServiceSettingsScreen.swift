@@ -16,6 +16,8 @@ struct ServiceSettingsScreen: View {
             if let detail = model.rows.detail(of: serviceID) {
                 ServiceSettingsForm(detail: detail)
                     .id(detail.id)
+            } else {
+                GoneServiceView()
             }
         }
         .navigationTitle(Texts.serviceSettingsTitle)
@@ -27,6 +29,7 @@ struct ServiceSettingsScreen: View {
 private struct ServiceSettingsForm: View {
     let detail: ServiceDetail
     @Environment(ScreenModel.self) private var model
+    @Environment(\.style) private var style
     @State private var editor: DelayEditor?
     @FocusState private var isTypingDelay: Bool
 
@@ -52,11 +55,12 @@ private struct ServiceSettingsForm: View {
             await model.refresh()
         }
         .toolbar {
-            // A number pad has no key that ends the typing, so the bar offers one while the field has the
-            // focus. The screen is always a pushed one, so the bar has no other confirmation action.
+            // A number pad has no key that ends the typing, so the bar offers an action that puts the
+            // keyboard away while the field has the focus. It shows a symbol and not the word Done, which
+            // closes the view on the first screen of a flow.
             if isTypingDelay {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(Texts.done) {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Texts.hideKeyboard, systemImage: style.symbols.hideKeyboard) {
                         isTypingDelay = false
                     }
                 }
