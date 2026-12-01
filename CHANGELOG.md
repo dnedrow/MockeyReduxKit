@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.0-alpha.5] - 2026-12-01
+
+This pre-release renames the library product and the module of the screens to `DeviceMockey`. An app that names the product `MockeyReduxUI` in its dependencies or imports that module has to write the new name in its place, and nothing else changes for it. An app that imports `MockeyReduxKit` needs no change, and neither does an app that uses `MockeyReduxLib` alone.
+
 ### Changed
 
 - **Breaking:** The library product and the module of the screens are named `DeviceMockey`, where they were named `MockeyReduxUI`. An app names the product `DeviceMockey` in its dependencies, and it writes `import DeviceMockey` where it wrote `import MockeyReduxUI`. An app that imports `MockeyReduxKit` needs no change. Xcode derives the scheme `DeviceMockey` in the place of `MockeyReduxUI`.
@@ -84,7 +88,8 @@ As an alpha, the package does not yet intercept the requests of an app by itself
 - **Plans:** `applyPlan(_:)` and `applyPlan(named:)` of `DefinitionStore` apply a plan of the current definitions, which puts the services that the plan names into the state of the plan. A `PlanApplyReport` names what the plan could not apply, and a plan that does not exist is a `PlanNotFound` error.
 - **Default plan:** A store applies the default plan of its definitions at every launch and after every import. Nothing of a plan is saved, so a plan lasts until another plan changes its services, until a document is imported, or until the app ends.
 
-[Unreleased]: https://github.com/dnedrow/MockeyReduxKit/compare/v1.0.0-alpha.4...HEAD
+[Unreleased]: https://github.com/dnedrow/MockeyReduxKit/compare/v1.0.0-alpha.5...HEAD
+[1.0.0-alpha.5]: https://github.com/dnedrow/MockeyReduxKit/compare/v1.0.0-alpha.4...v1.0.0-alpha.5
 [1.0.0-alpha.4]: https://github.com/dnedrow/MockeyReduxKit/compare/v1.0.0-alpha.3...v1.0.0-alpha.4
 [1.0.0-alpha.3]: https://github.com/dnedrow/MockeyReduxKit/compare/v1.0.0-alpha.2...v1.0.0-alpha.3
 [1.0.0-alpha.2]: https://github.com/dnedrow/MockeyReduxKit/compare/v1.0.0-alpha.1...v1.0.0-alpha.2
