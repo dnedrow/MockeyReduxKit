@@ -373,13 +373,23 @@ The service has no scenario with the identifier scn-gone.
 
 ## Development
 
-Run the commands from the repository root:
+Run the commands from the repository root. The first three build the package, run its tests, and lint its sources on the Mac:
 
 ```shell
 swift build
 swift test
 swiftlint lint --strict Sources Tests Package.swift
 ```
+
+On the Mac, `swift build` and `swift test` cover the engine only. The sources of `MockeyReduxUI` and of its tests are compiled for iOS only, so the Mac compiles both without declarations and runs no test of that module. The next three build the package for iOS, and run the tests of `MockeyReduxUI` on an iOS Simulator:
+
+```shell
+xcodebuild build -scheme "MockeyReduxKit-Package" -destination "generic/platform=iOS Simulator" -skipPackagePluginValidation
+xcodebuild test -scheme "MockeyReduxKit-Package" -destination "platform=iOS Simulator,name=iPhone 16,OS=18.6" -only-testing:MockeyReduxUITests -skipPackagePluginValidation
+xcodebuild test -scheme "MockeyReduxKit-Package" -destination "platform=iOS Simulator,name=iPhone 17,OS=27.0" -only-testing:MockeyReduxUITests -skipPackagePluginValidation
+```
+
+The first test command runs on iOS 18, the oldest version that the package supports and one without Liquid Glass. The second one runs on an iOS with Liquid Glass. Each names a simulator that must be installed on the Mac: `xcrun simctl list devices available` lists the ones that are, and another simulator with the same version of iOS works as well. The option `-skipPackagePluginValidation` lets the build run the SwiftLint plugin without the validation at which `xcodebuild` stops otherwise.
 
 The package is for iOS only. A Mac only builds it and runs its tests. The work is planned as OpenSpec changes in the directory `openspec`.
 
