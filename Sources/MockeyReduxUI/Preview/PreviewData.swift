@@ -38,6 +38,9 @@ enum PreviewData {
     /// The identifier of the plan `Error path`, which names a service and a scenario that do not exist.
     static let errorPathID: PlanID = identifier("plan-error")
 
+    /// The rows of the three plans of `definitions`, for a preview in which every plan is open.
+    static let everyPlanRow: Set<RowID<Plan>> = Set(definitions.plans.map { RowID(definition: $0.id, position: 0) })
+
     /// Definitions with a service in each response mode, a service without scenarios, a service with a long
     /// name, and three plans, of which `Gold path` is the default plan.
     static let definitions = Definitions(

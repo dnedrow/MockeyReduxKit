@@ -423,6 +423,11 @@ struct PlanItemRow: Identifiable, Hashable, Sendable {
         responseMode = item.responseMode
         delayMillis = item.delayMillis
     }
+
+    /// What assistive technologies read for the row, as one element.
+    var spokenText: String {
+        Texts.planItem(serviceName: serviceName, mode: responseMode, scenarioName: scenarioName, delayMillis: delayMillis)
+    }
 }
 
 // MARK: - The Reset picks screen

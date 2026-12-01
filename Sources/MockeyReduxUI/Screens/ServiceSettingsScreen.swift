@@ -306,6 +306,13 @@ private struct DelayRows: View {
     }
 }
 
+#Preview("Service settings, dark appearance") {
+    PreviewHost(picked: .settingsThatAPlanChanged) {
+        ServiceSettingsScreen(serviceID: PreviewData.customersID)
+    }
+    .preferredColorScheme(.dark)
+}
+
 #Preview("Service settings, largest text size") {
     PreviewHost(picked: .settings) {
         ServiceSettingsScreen(serviceID: PreviewData.customersID)

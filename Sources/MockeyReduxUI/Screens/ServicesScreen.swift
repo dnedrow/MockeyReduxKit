@@ -128,6 +128,13 @@ private struct ServiceRowContent: View {
     }
 }
 
+#Preview("Services, dark appearance") {
+    PreviewHost(picked: .settings) {
+        ServicesScreen()
+    }
+    .preferredColorScheme(.dark)
+}
+
 #Preview("Services, largest text size") {
     PreviewHost(picked: .settings) {
         ServicesScreen()

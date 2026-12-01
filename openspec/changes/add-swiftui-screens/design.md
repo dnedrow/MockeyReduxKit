@@ -319,11 +319,15 @@ Each row is a `Button` whose label shows the scenario and its marks. Choosing a 
 
 Each plan is a `DisclosureGroup` in a `List`. Its label shows the plan, and its content shows the items, the two buttons, and the outcome when the plan was applied or picked last. The button that picks has the primary role of the style, and the one that applies has the secondary role, because a pick is what a person at a screen is given by `remember-picks`. A footer says what differs between the two.
 
+An item shows its delay also when the delay is 0, because the item gives that delay to the service. Assistive technologies read the label of a plan as one element and an item as one sentence, and they read each button with the name of its plan, because every plan has the two buttons. The buttons of a plan whose identifier an earlier plan has are disabled. The screen keeps as state which plans are open.
+
 *Alternatives:* A screen for one plan is a sixth screen, and the owner named five. A confirmation dialog on a tap offers both actions and shows no item. Swipe actions hide both.
 
 ### The Reset picks screen lists the picks and confirms the reset
 
-The screen is a `List` of the services that have picks, each a `NavigationLink` with the route of the Service settings screen. A button with the destructive role of the style follows the list, and it is disabled without picks. It opens a `confirmationDialog`, whose destructive button calls the model. The tab shows the number of services with picks as its badge.
+The screen is a `List` of the services that have picks, each a `NavigationLink` with the route of the Service settings screen. A row shows each picked setting as a label with the picked value. A button with the destructive role of the style follows the list, with the explanation of a reset as its footer. It opens a `confirmationDialog`, whose destructive button calls the model. The dialog belongs to the button, so a system that presents it as a popover anchors it there. iOS 26 and later do that, and their dialog has no Cancel button: a tap outside it cancels. The tab shows the number of services with picks as its badge.
+
+Without picks, the screen shows neither the list nor the button. `ContentUnavailableView` says that nothing is picked and where picks are made, so the reset cannot be chosen.
 
 ### One alert shows a failure
 

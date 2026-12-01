@@ -177,6 +177,15 @@ extension Texts {
         }
     }
 
+    /// Returns the name of a setting, as its label shows it.
+    static func name(of setting: Setting) -> String {
+        switch setting {
+        case .responseMode: responseMode
+        case .defaultScenario: defaultScenario
+        case .delay: delay
+        }
+    }
+
     /// Returns the sentence that says that a plan was applied after a setting was picked.
     static func planChanged(_ setting: Setting) -> String {
         "A plan changed \(setting.phrase) since."
@@ -257,6 +266,38 @@ extension Texts {
 
     static let pickPlan = "Pick"
     static let applyPlan = "Apply"
+
+    /// Returns what assistive technologies read for the button that picks a plan, such as `Pick Gold path`.
+    /// Every plan has such a button, so the name tells them apart.
+    static func pick(planNamed name: String) -> String {
+        "\(pickPlan) \(name)"
+    }
+
+    /// Returns what assistive technologies read for the button that applies a plan, such as
+    /// `Apply Gold path`.
+    static func apply(planNamed name: String) -> String {
+        "\(applyPlan) \(name)"
+    }
+
+    /// Returns what assistive technologies read for an item of a plan, as one element: the name of the
+    /// service, the response mode, the scenario name, and the delay. A delay of 0 is said too, because the
+    /// item gives it to the service.
+    ///
+    /// - Parameters:
+    ///   - serviceName: The name of the service that the item is for.
+    ///   - mode: The response mode that the item gives to the service.
+    ///   - scenarioName: The name of the scenario that the item makes the default scenario, or `nil` for an
+    ///     item that leaves the default scenario as it is.
+    ///   - delayMillis: The delay that the item gives to the service.
+    static func planItem(serviceName: String, mode: ResponseMode, scenarioName: String?, delayMillis: Int) -> String {
+        var parts = [serviceName, phrase(for: mode)]
+        if let scenarioName {
+            parts.append("default scenario \(scenarioName)")
+        }
+        parts.append("delay \(milliseconds(delayMillis))")
+        let item = parts.joined(separator: ", ")
+        return scenarioName == nil ? "\(item). \(defaultScenarioStays)" : item
+    }
 
     /// What differs between applying and picking a plan.
     static let plansExplanation = """

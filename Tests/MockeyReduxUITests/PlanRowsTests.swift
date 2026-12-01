@@ -70,6 +70,7 @@ struct PlanRowsTests {
         #expect(row.scenarioName == "gold customer")
         #expect(row.responseMode == .static)
         #expect(row.delayMillis == 250)
+        #expect(row.spokenText == "Customers, static mode, default scenario gold customer, delay 250 ms")
     }
 
     /// The scenario "Item without a scenario name".
@@ -82,6 +83,7 @@ struct PlanRowsTests {
         #expect(row.scenarioName == nil)
         #expect(row.responseMode == .proxy)
         #expect(row.delayMillis == 0)
+        #expect(row.spokenText == "Orders, proxy mode, delay 0 ms. The default scenario stays as it is.")
     }
 
     /// The scenario "Plan without items".

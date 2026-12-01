@@ -61,12 +61,37 @@ struct TextsTests {
         #expect(sentence.contains("platinum names no scenario of Customers"))
     }
 
+    // What assistive technologies read on the Plans screen
+
+    @Test func anItemOfAPlanIsReadAsOneSentence() {
+        let sentence = Texts.planItem(serviceName: "Customers", mode: .static, scenarioName: "gold customer", delayMillis: 250)
+
+        #expect(sentence == "Customers, static mode, default scenario gold customer, delay 250 ms")
+    }
+
+    @Test func anItemWithoutAScenarioNameIsReadWithItsDelayOfZeroAndSaysThatTheDefaultScenarioStays() {
+        let sentence = Texts.planItem(serviceName: "Orders", mode: .proxy, scenarioName: nil, delayMillis: 0)
+
+        #expect(sentence == "Orders, proxy mode, delay 0 ms. The default scenario stays as it is.")
+    }
+
+    @Test func theButtonsOfAPlanAreReadWithTheNameOfThePlan() {
+        #expect(Texts.pick(planNamed: "Gold path") == "Pick Gold path")
+        #expect(Texts.apply(planNamed: "Gold path") == "Apply Gold path")
+    }
+
     // A picked setting
 
     @Test func theSentencesAboutAPickedValueNameTheValueAndTheSettingThatAPlanChanged() {
         #expect(Texts.picked("500 ms", planChanged: .delay) == "500 ms was picked. A plan changed the delay since.")
         #expect(Texts.planChanged(.responseMode) == "A plan changed the response mode since.")
         #expect(Texts.planChanged(.defaultScenario) == "A plan changed the default scenario since.")
+    }
+
+    @Test func eachSettingHasTheNameOfItsLabel() {
+        #expect(Texts.name(of: .responseMode) == "Response Mode")
+        #expect(Texts.name(of: .defaultScenario) == "Default Scenario")
+        #expect(Texts.name(of: .delay) == "Delay")
     }
 
     // The Scenarios screen

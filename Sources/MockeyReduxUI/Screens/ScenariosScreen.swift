@@ -151,6 +151,13 @@ private struct ScenarioRowContent: View {
     }
 }
 
+#Preview("Scenarios, dark appearance") {
+    PreviewHost(picked: .settings) {
+        ScenariosScreen(serviceID: PreviewData.customersID)
+    }
+    .preferredColorScheme(.dark)
+}
+
 #Preview("Scenarios, largest text size") {
     PreviewHost(picked: .settings) {
         ScenariosScreen(serviceID: PreviewData.customersID)
