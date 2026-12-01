@@ -359,6 +359,7 @@ The first values use the colors of the system, which follow the appearance and t
 | Default scenario | Symbol `checkmark` |
 | Default plan | Symbol `star.fill` |
 | Error scenario | `red`, symbol `exclamationmark.triangle` |
+| Button that destroys something | `red` |
 | Everything of a plan was applied | `green`, symbol `checkmark.circle.fill` |
 | A plan with skipped items or unresolved scenario names | `orange`, symbol `exclamationmark.triangle.fill` |
 | Status code of a scenario | `green` from 200, `blue` from 300, `orange` from 400, `red` from 500, `gray` otherwise |
@@ -388,9 +389,9 @@ The buttons of the screens get their style from a role of the style:
 |---|---|---|
 | Primary: pick a plan | `.glassProminent` | `.borderedProminent` |
 | Secondary: apply a plan | `.glass` | `.bordered` |
-| Destructive: reset the picks | `.glass`, with the destructive role of the button | `.bordered`, with the destructive role of the button |
+| Destructive: reset the picks | `.glass` in the color of the style for a button that destroys something, with the destructive role of the button | `.bordered` in that color, with the destructive role of the button |
 
-One modifier in `Style.swift` takes the role and holds the check for iOS 26. One view in `Style.swift` lays buttons out side by side. On iOS 26 and later it puts them into a `GlassEffectContainer`, because glass does not sample other glass, with the spacing of the style as the spacing of the container. No other file has an availability check.
+One modifier in `Style.swift` takes the role and holds the check for iOS 26. A tint that is set on a view also colors a button with the destructive role, on both kinds of system, and `MockeyView` sets the tint of the style. The modifier therefore gives such a button the color of the style for it as the tint of the button, so the button shows that it destroys something. One view in `Style.swift` lays buttons out side by side. On iOS 26 and later it puts them into a `GlassEffectContainer`, because glass does not sample other glass, with the spacing of the style as the spacing of the container. No other file has an availability check.
 
 Marks, tags, and rows are content. They get no `glassEffect`, and nothing that only informs is interactive. The glass button styles follow Reduce Transparency, Increase Contrast, and Reduce Motion as the system has it, and the module adds nothing of its own to that.
 
