@@ -6,7 +6,7 @@ import Testing
 /// `definition-storage`.
 struct DefinitionStoreConcurrencyTests {
     /// What the import of each fixture document makes current, for the definitions that the document states
-    /// and that a storage is given. The default plan of `full.json` changes its service `Customers`.
+    /// and that the storage is given. The default plan of `full.json` changes its service `Customers`.
     private func currentAfterImport() throws -> [Definitions: Definitions] {
         try [Sample.full(): Sample.fullWithDefaultPlanApplied(), Sample.small(): Sample.small(), .empty: .empty]
     }

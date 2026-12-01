@@ -8,18 +8,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [1.0.0-alpha.3] - 2026-11-30
 
-This pre-release adds picks. A pick gives one service another default scenario, response mode, or delay, and the store remembers it, so it is still there when the app starts the next time. An app that supplies a storage of its own has to add two methods to that storage, and every other app needs no change.
+This pre-release adds picks. A pick gives one service another default scenario, response mode, or delay, and the store remembers it, so it is still there when the app starts the next time. An app that supplies custom storage has to add two methods to it, and every other app needs no change.
 
 ### Added
 
-- **Picks:** `pickDefaultScenario(_:for:)`, `pickResponseMode(_:for:)`, and `pickDelay(milliseconds:for:)` of `DefinitionStore` give one service another default scenario, response mode, or delay, and `pickPlan(_:)` and `pickPlan(named:)` pick the settings of a plan. A pick is remembered: with a storage that keeps a file, it counts again when the app starts the next time, after the default plan. A pick that names no service, or no scenario of its service, is a `ServiceNotFound` or a `ScenarioNotFound` error.
+- **Picks:** `pickDefaultScenario(_:for:)`, `pickResponseMode(_:for:)`, and `pickDelay(milliseconds:for:)` of `DefinitionStore` give one service another default scenario, response mode, or delay, and `pickPlan(_:)` and `pickPlan(named:)` pick the settings of a plan. A pick is remembered: with file storage, it counts again when the app starts the next time, after the default plan. A pick that names no service, or no scenario of its service, is a `ServiceNotFound` or a `ScenarioNotFound` error.
 - **Taking picks back:** `resetPicks()` takes all picks back, which is what a Reset action calls. It leaves what a plan gave to services. An import drops the picks as well.
 - **Picks and plans:** A plan that is applied with `applyPlan(_:)` or `applyPlan(named:)` is still not saved. It changes a picked setting until the app ends, and the pick counts again at the next launch.
 - **Record of picks:** `FileDefinitionStorage` keeps the picks in a second file beside the definitions document, and `pickRecordURL` states that file. The file of the document is never written for a pick. A record that cannot be read, or that was made for other definitions, gives a start without picks. Picks that an import dropped stay dropped: an import removes a record that was left behind for its document, such as after an import that was cut off, before it saves the definitions, and it fails when it cannot.
 
 ### Changed
 
-- **Breaking:** `DefinitionStorage` has two more requirements, `loadPickRecord()` and `savePickRecord(_:)`, with which a storage keeps the record of picks. A storage that an app supplies does not compile until it has both. The record is bytes that the storage keeps and gives back as they are, and `nil` means to keep no record. A storage that keeps the bytes in a property needs no more than this:
+- **Breaking:** `DefinitionStorage` has two more requirements, `loadPickRecord()` and `savePickRecord(_:)`, with which the storage keeps the record of picks. Custom storage does not compile until it has both. The record is bytes that the storage keeps and gives back as they are, and `nil` means to keep no record. Custom storage that keeps the bytes in a property needs no more than this:
 
   ```swift
   private var pickRecord: Data?

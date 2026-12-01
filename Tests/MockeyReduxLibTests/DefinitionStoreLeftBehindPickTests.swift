@@ -211,7 +211,7 @@ struct DefinitionStoreLeftBehindPickTests {
     }
 
     @Test(arguments: [false, true])
-    func aStorageThatCannotGiveItsRecordStillImports(alsoCannotRemoveIt: Bool) async throws {
+    func anImportStillWorksWhenTheStorageCannotGiveItsRecord(alsoCannotRemoveIt: Bool) async throws {
         let storage = RecordingStorage(
             holding: later,
             record: leftBehind,

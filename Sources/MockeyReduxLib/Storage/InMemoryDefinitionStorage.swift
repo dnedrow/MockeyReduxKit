@@ -1,13 +1,13 @@
 import Foundation
 
-/// A storage that keeps the definitions and the record of picks in memory and touches no file.
+/// Storage that keeps the definitions and the record of picks in memory and touches no file.
 ///
-/// Both are gone when the process ends. A definition store that is created without a storage uses this one.
+/// Both are gone when the process ends. A definition store that is given no storage uses in-memory storage.
 public struct InMemoryDefinitionStorage: DefinitionStorage {
     private var definitions: Definitions
     private var pickRecord: Data?
 
-    /// Creates a storage that holds the given definitions and no record of picks.
+    /// Creates in-memory storage that holds the given definitions and no record of picks.
     ///
     /// - Parameter definitions: The definitions that the storage holds until others are saved.
     public init(_ definitions: Definitions = .empty) {

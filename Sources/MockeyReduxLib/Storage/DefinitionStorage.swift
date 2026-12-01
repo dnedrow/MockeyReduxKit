@@ -3,24 +3,24 @@ import Foundation
 /// Where a definition store keeps what lasts from one launch of an app to the next: the definitions of the
 /// document that was imported last, and the record of the picks that were made since.
 ///
-/// A storage gives back the definitions that it was given last, and the record that it was given last. The
-/// package brings a storage that keeps both in memory, see ``InMemoryDefinitionStorage``, and one that keeps
-/// them in files, see ``FileDefinitionStorage``. An app can put its own in that place.
+/// Storage gives back the definitions that it was given last, and the record that it was given last. The
+/// package comes with in-memory storage, see ``InMemoryDefinitionStorage``, and with file storage, see
+/// ``FileDefinitionStorage``. An app can supply custom storage in their place.
 ///
 /// A definition store gives its storage the definitions of a document when it imports one, as the document
-/// states them. It saves nothing when a plan is applied, so a storage needs to know nothing of plans.
+/// states them. It saves nothing when a plan is applied, so storage needs to know nothing of plans.
 ///
-/// The record of picks is bytes that a storage keeps and does not read: the store alone writes and reads
+/// The record of picks is bytes that the storage keeps and does not read: the store alone writes and reads
 /// them. A store asks its storage for the record when it starts, and it can ask again when a document is
 /// imported. It gives its storage a record whenever a pick is made, and it tells the storage to keep none
 /// when the picks are taken back and when a document is imported.
 ///
 /// A definition store uses its storage for one thing at a time: it never asks for a save while another save
-/// or a load is under way. A storage therefore serves one store.
+/// or a load is under way. The storage of a store therefore serves that store alone.
 public protocol DefinitionStorage: Sendable {
     /// Returns the definitions that the storage holds.
     ///
-    /// - Returns: The definitions, which are ``Definitions/empty`` for a storage that holds nothing yet.
+    /// - Returns: The definitions, which are ``Definitions/empty`` when the storage holds nothing yet.
     /// - Throws: A ``StorageFailure`` when what the storage holds cannot be read.
     func load() throws(StorageFailure) -> Definitions
 
@@ -35,7 +35,7 @@ public protocol DefinitionStorage: Sendable {
 
     /// Returns the record of picks that the storage holds.
     ///
-    /// - Returns: The bytes of the record as the storage was given them, or `nil` for a storage that holds no
+    /// - Returns: The bytes of the record as the storage was given them, or `nil` when the storage holds no
     ///   record.
     /// - Throws: A ``StorageFailure`` when the record cannot be read.
     func loadPickRecord() throws(StorageFailure) -> Data?
@@ -51,7 +51,7 @@ public protocol DefinitionStorage: Sendable {
     mutating func savePickRecord(_ record: Data?) throws(StorageFailure)
 }
 
-/// Tells that definitions or a record of picks could not be loaded from a storage, or could not be saved to
+/// Tells that definitions or a record of picks could not be loaded from storage, or could not be saved to
 /// it.
 public struct StorageFailure: Error, Hashable, Sendable {
     /// What happened, in words for whoever looks after the storage.
@@ -63,7 +63,7 @@ public struct StorageFailure: Error, Hashable, Sendable {
     /// What is wrong with the definitions document of the storage, or `nil` when something else failed.
     public let fault: DocumentFault?
 
-    /// Creates a failure of a storage.
+    /// Creates a storage failure.
     ///
     /// - Parameters:
     ///   - message: What happened, in words for whoever looks after the storage.

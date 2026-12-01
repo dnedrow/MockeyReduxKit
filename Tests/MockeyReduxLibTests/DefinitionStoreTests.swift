@@ -4,7 +4,7 @@ import Testing
 
 /// The scenarios of the specification `definition-storage` that need no file.
 struct DefinitionStoreTests {
-    @Test func aStoreWithoutAStorageStartsWithoutDefinitions() async throws {
+    @Test func aStoreThatIsGivenNoStorageStartsWithoutDefinitions() async throws {
         let store = try DefinitionStore()
 
         #expect(await store.definitions == Definitions.empty)
@@ -65,7 +65,7 @@ struct DefinitionStoreTests {
         #expect(await store.definitions == first)
     }
 
-    @Test func aStoreWithoutAStorageKeepsTheDefinitionsOfAnImportToItself() async throws {
+    @Test func aStoreThatIsGivenNoStorageKeepsTheDefinitionsOfAnImportToItself() async throws {
         let store = try DefinitionStore()
 
         try await store.importDocument(Fixture.small.data)
@@ -74,7 +74,7 @@ struct DefinitionStoreTests {
         #expect(try await DefinitionStore().definitions == Definitions.empty)
     }
 
-    @Test func aStorageOfTheCallerGivesTheDefinitionsAtStartupAndIsGivenTheOnesOfAnImport() async throws {
+    @Test func customStorageGivesTheDefinitionsAtStartupAndIsGivenTheOnesOfAnImport() async throws {
         let storage = try RecordingStorage(holding: Sample.small())
         let store = try DefinitionStore(storage: storage)
         #expect(await store.definitions.services.map(\.name) == ["Orders"])
@@ -86,7 +86,7 @@ struct DefinitionStoreTests {
         #expect(await store.definitions.services.map(\.name) == ["Customers"])
     }
 
-    @Test func aStorageOfTheCallerIsGivenTheDefinitionsOfTheDocumentAndNotWhatItsDefaultPlanChanged() async throws {
+    @Test func customStorageIsGivenTheDefinitionsOfTheDocumentAndNotWhatItsDefaultPlanChanged() async throws {
         let storage = RecordingStorage()
         let store = try DefinitionStore(storage: storage)
 
@@ -133,7 +133,7 @@ struct DefinitionStoreTests {
         #expect(await store.definitions.services.map(\.name) == ["Orders"])
     }
 
-    @Test func aStoreIsNotCreatedOnAStorageThatCannotGiveItsDefinitions() {
+    @Test func aStoreIsNotCreatedOnStorageThatCannotGiveItsDefinitions() {
         let failure = #expect(throws: StorageFailure.self) {
             try DefinitionStore(storage: UnreadableStorage())
         }

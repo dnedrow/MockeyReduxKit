@@ -5,7 +5,7 @@ import Foundation
 /// A record holds the picks and the fingerprint of the definitions that they were made for. A store uses a
 /// record only for definitions with that fingerprint, so picks never count for another document.
 ///
-/// As bytes, a record is a JSON text in UTF-8. A storage keeps those bytes and does not read them, so the
+/// As bytes, a record is a JSON text in UTF-8. The storage keeps those bytes and does not read them, so the
 /// form of a record is known here alone.
 struct PickRecord: Hashable, Sendable {
     /// The format version of the records that are written, and the only one that is read.

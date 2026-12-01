@@ -19,6 +19,7 @@ MockeyReduxKit is a Swift package for iOS. It is meant to become an embedded moc
 - Change dependencies and plugins in `Package.swift`, and commit the update of `Package.resolved` with them.
 - Treat strict SwiftLint as a required check. SwiftLint runs as a build-tool plugin on the library targets, and `.swiftlint.baseline` is empty: fix a violation instead of adding it to the baseline.
 - Use the names of `mockey-kt` for what it defines: definitions, service, scenario, plan, twist configuration, and rule set. "Rules" are rule sets, never the definitions as a whole.
+- Treat "storage" as a mass noun. Write file storage for `FileDefinitionStorage`, in-memory storage for `InMemoryDefinitionStorage`, and custom storage for a `DefinitionStorage` that an app supplies. Do not write "a storage" or "storages".
 - Write code, comments, documentation, and commit messages in American English.
 - All documentation, including [DocC](https://www.swift.org/documentation/docc/), Markdown files, etc., should be written with a conversational tone, proper grammar, and correct spelling. Avoid using the first person in documentation. Documentation should be targeted at mid-level developers.
 - 
@@ -63,7 +64,7 @@ Examples:
 feat(document): read a definitions document
 fix(storage): keep the old file when a save fails
 test(document): cover the format version
-docs: describe the storages in the README
+docs: describe file storage and in-memory storage in the README
 build: declare iOS as the platform of the package
 chore(openspec): archive the ingest-definitions-document change
 feat(storage)!: make the storage port asynchronous

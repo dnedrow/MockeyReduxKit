@@ -47,7 +47,7 @@ struct DefinitionStoreResetPicksTests {
         try DefinitionStore(storage: InMemoryDefinitionStorage(stated))
     }
 
-    /// Returns a store that keeps the file of the tests, after it imported the definitions of the tests.
+    /// Returns a store with file storage for the file of the tests, after it imported the definitions of the tests.
     private func storeAfterAnImport() async throws -> DefinitionStore {
         let store = try DefinitionStore(storage: storage)
         try await store.importDocument(Picking.document(stated))
@@ -274,7 +274,7 @@ struct DefinitionStoreResetPicksTests {
         #expect(try Data(contentsOf: storage.fileURL) == document)
     }
 
-    @Test func aStorageOfTheCallerIsToldToKeepNoRecordAndIsGivenNoDefinitions() async throws {
+    @Test func customStorageIsToldToKeepNoRecordAndIsGivenNoDefinitions() async throws {
         let storage = RecordingStorage(holding: stated)
         let store = try DefinitionStore(storage: storage)
         try await store.pickDelay(milliseconds: 500, for: customers)

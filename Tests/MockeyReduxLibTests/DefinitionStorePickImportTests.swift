@@ -31,14 +31,14 @@ struct DefinitionStorePickImportTests {
         )
     }
 
-    /// Returns a store that keeps the file of the tests, after it imported `stated`.
+    /// Returns a store with file storage for the file of the tests, after it imported `stated`.
     private func storeAfterAnImport() async throws -> DefinitionStore {
         let store = try DefinitionStore(storage: storage)
         try await store.importDocument(Picking.document(stated))
         return store
     }
 
-    /// Returns the current definitions of a store that starts with a storage for the file of the tests, as an
+    /// Returns the current definitions of a store that starts with file storage for the file of the tests, as an
     /// app has them when it starts again.
     private func definitionsAfterARelaunch() async throws -> Definitions {
         try await DefinitionStore(storage: storage).definitions
@@ -164,7 +164,7 @@ struct DefinitionStorePickImportTests {
         #expect(try FileManager.default.contentsOfDirectory(atPath: directory.url.path) == ["definitions.json"])
     }
 
-    @Test func aStorageOfTheCallerIsToldToKeepNoRecordWhenADocumentIsImported() async throws {
+    @Test func customStorageIsToldToKeepNoRecordWhenADocumentIsImported() async throws {
         let storage = RecordingStorage(holding: stated)
         let store = try DefinitionStore(storage: storage)
         try await store.pickDelay(milliseconds: 500, for: customers)
@@ -177,7 +177,7 @@ struct DefinitionStorePickImportTests {
         #expect(storage.record == nil)
     }
 
-    // A storage that cannot remove the record
+    // Storage that cannot remove the record
 
     @Test func anImportOfTheSameDocumentFailsWhenThePicksCannotBeDroppedAndChangesNothing() async throws {
         let storage = RecordingStorage()

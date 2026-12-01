@@ -3,17 +3,17 @@ import MockeyReduxLib
 import Testing
 
 struct InMemoryDefinitionStorageTests {
-    @Test func aNewStorageHoldsNoDefinitions() {
+    @Test func newInMemoryStorageHoldsNoDefinitions() {
         #expect(InMemoryDefinitionStorage().load() == Definitions.empty)
     }
 
-    @Test func aStorageHoldsTheDefinitionsThatItWasCreatedWith() throws {
+    @Test func inMemoryStorageHoldsTheDefinitionsThatItWasCreatedWith() throws {
         let storage = try InMemoryDefinitionStorage(Sample.small())
 
         #expect(try storage.load() == Sample.small())
     }
 
-    @Test func aStorageGivesBackWhatWasSavedLast() throws {
+    @Test func inMemoryStorageGivesBackWhatWasSavedLast() throws {
         var storage = InMemoryDefinitionStorage()
 
         try storage.save(Sample.full())
@@ -22,7 +22,7 @@ struct InMemoryDefinitionStorageTests {
         #expect(try storage.load() == Sample.small())
     }
 
-    @Test func aStorageInMemoryServesWhereAnyStorageIsExpected() throws {
+    @Test func inMemoryStorageServesWhereAnyStorageIsExpected() throws {
         var storage: any DefinitionStorage = InMemoryDefinitionStorage()
 
         try storage.save(Sample.full())
@@ -30,12 +30,12 @@ struct InMemoryDefinitionStorageTests {
         #expect(try storage.load() == Sample.full())
     }
 
-    @Test func aNewStorageHoldsNoRecordOfPicks() throws {
+    @Test func newInMemoryStorageHoldsNoRecordOfPicks() throws {
         #expect(InMemoryDefinitionStorage().loadPickRecord() == nil)
         #expect(try InMemoryDefinitionStorage(Sample.small()).loadPickRecord() == nil)
     }
 
-    @Test func aStorageGivesBackTheRecordThatItWasGivenLast() {
+    @Test func inMemoryStorageGivesBackTheRecordThatItWasGivenLast() {
         var storage = InMemoryDefinitionStorage()
 
         storage.savePickRecord(Data("first".utf8))
@@ -44,7 +44,7 @@ struct InMemoryDefinitionStorageTests {
         #expect(storage.loadPickRecord() == Data("second".utf8))
     }
 
-    @Test func aStorageHoldsNoRecordAfterItWasToldToKeepNone() {
+    @Test func inMemoryStorageHoldsNoRecordAfterItWasToldToKeepNone() {
         var storage = InMemoryDefinitionStorage()
         storage.savePickRecord(Data("record".utf8))
 
@@ -53,7 +53,7 @@ struct InMemoryDefinitionStorageTests {
         #expect(storage.loadPickRecord() == nil)
     }
 
-    @Test func theRecordAndTheDefinitionsOfAStorageDoNotChangeEachOther() throws {
+    @Test func theRecordAndTheDefinitionsOfInMemoryStorageDoNotChangeEachOther() throws {
         var storage = try InMemoryDefinitionStorage(Sample.small())
 
         storage.savePickRecord(Data("record".utf8))
@@ -65,7 +65,7 @@ struct InMemoryDefinitionStorageTests {
         #expect(try storage.load() == Sample.full())
     }
 
-    @Test func aStorageInMemoryKeepsARecordWhereAnyStorageIsExpected() throws {
+    @Test func inMemoryStorageKeepsARecordWhereAnyStorageIsExpected() throws {
         var storage: any DefinitionStorage = InMemoryDefinitionStorage()
 
         try storage.savePickRecord(Data("record".utf8))
@@ -74,7 +74,7 @@ struct InMemoryDefinitionStorageTests {
     }
 }
 
-/// The scenarios of the specification `definition-storage` that are about the file of a storage.
+/// The scenarios of the specification `definition-storage` that are about the file that file storage keeps.
 struct FileDefinitionStorageTests {
     private let directory: TemporaryDirectory
 
@@ -82,7 +82,7 @@ struct FileDefinitionStorageTests {
         directory = try TemporaryDirectory()
     }
 
-    @Test func aStorageForAFileThatDoesNotExistHoldsNoDefinitionsAndCreatesNothing() throws {
+    @Test func fileStorageForAFileThatDoesNotExistHoldsNoDefinitionsAndCreatesNothing() throws {
         let storage = FileDefinitionStorage(fileURL: directory.file("missing/definitions.json"))
 
         #expect(try storage.load() == Definitions.empty)
@@ -149,7 +149,7 @@ struct FileDefinitionStorageTests {
         #expect(try bytes == DefinitionsDocument.data(for: Sample.full()))
     }
 
-    @Test func aStorageForTheSameFileLoadsWhatWasSavedLast() throws {
+    @Test func fileStorageForTheSameFileLoadsWhatWasSavedLast() throws {
         let storage = FileDefinitionStorage(fileURL: directory.file())
 
         try storage.save(Sample.full())

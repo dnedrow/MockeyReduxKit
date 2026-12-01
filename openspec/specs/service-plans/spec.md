@@ -138,7 +138,7 @@ A caller SHALL be able to apply a plan of the current definitions by its identif
 The default plan SHALL be the plan that the settings of the definitions designate. Definitions whose settings designate no plan, or a plan that the definitions do not hold, SHALL have no default plan. The system SHALL apply the default plan to definitions when it loads them: at startup to the definitions of its storage, before their picks, and after an import to the definitions of the imported document. Definitions without a default plan SHALL stay as they were loaded, but for their picks.
 
 #### Scenario: Default plan at startup
-- **GIVEN** a storage whose definitions hold `Customers` in dynamic mode, and whose default plan `Gold path` has an item for `Customers` with the mode static
+- **GIVEN** storage whose definitions hold `Customers` in dynamic mode, and whose default plan `Gold path` has an item for `Customers` with the mode static
 - **WHEN** the system starts with that storage
 - **THEN** `Customers` is in static mode in the current definitions
 
@@ -163,12 +163,12 @@ The default plan SHALL be the plan that the settings of the definitions designat
 - **THEN** the import succeeds, and `Customers` has the settings of its item
 
 #### Scenario: Default plan and a pick at startup
-- **GIVEN** a storage whose default plan `Gold path` puts `Customers` into static mode with a delay of 250 ms, and which holds the record of a pick that gave `Customers` a delay of 500 ms
+- **GIVEN** storage whose default plan `Gold path` puts `Customers` into static mode with a delay of 250 ms, and which holds the record of a pick that gave `Customers` a delay of 500 ms
 - **WHEN** the system starts with that storage
 - **THEN** `Customers` is in static mode with a delay of 500 ms in the current definitions
 
 #### Scenario: No default plan and a pick at startup
-- **GIVEN** a storage whose definitions designate no default plan and hold `Customers` in dynamic mode with a delay of 100 ms, and which holds the record of a pick that gave `Customers` a delay of 500 ms
+- **GIVEN** storage whose definitions designate no default plan and hold `Customers` in dynamic mode with a delay of 100 ms, and which holds the record of a pick that gave `Customers` a delay of 500 ms
 - **WHEN** the system starts with that storage
 - **THEN** `Customers` is in dynamic mode with a delay of 500 ms, and every other service is as the storage holds it
 
@@ -176,17 +176,17 @@ The default plan SHALL be the plan that the settings of the definitions designat
 The system SHALL NOT save anything to its storage when a plan is applied, whether a caller applies the plan or the system applies the default plan at a load. The storage SHALL hold the definitions as they were imported, without the settings that a plan gave to services. A plan that is picked SHALL be remembered as picks, as the service-picks capability defines it, and not in the definitions of the storage.
 
 #### Scenario: Storage after a caller applied a plan
-- **GIVEN** a document was imported with a storage that records what it is given
+- **GIVEN** a document was imported with storage that records what it is given
 - **WHEN** a plan is applied that changes a service
 - **THEN** the storage has been given nothing since the import, and it holds the definitions of the document
 
 #### Scenario: Storage after an import with a default plan
 - **GIVEN** a document in which `Customers` is in dynamic mode, and whose default plan puts `Customers` into static mode
-- **WHEN** the document is imported with a storage that keeps a file
+- **WHEN** the document is imported with file storage
 - **THEN** `Customers` is in dynamic mode in the file, and in static mode in the current definitions
 
 #### Scenario: Storage after a plan was picked
-- **GIVEN** a document was imported with a storage that records what it is given
+- **GIVEN** a document was imported with storage that records what it is given
 - **WHEN** a plan is picked that changes a service
 - **THEN** the storage has been given a record of picks and no definitions since the import, and it holds the definitions of the document
 

@@ -79,10 +79,10 @@ The document has the member 'services[0].scenarios[2].weight', which a definitio
 
 ## Where the definitions are kept
 
-A store keeps two things in a storage: the definitions of the last import, and the record of the picks that were made since. "Picking a setting" says what a pick is.
+A store keeps two things in its storage: the definitions of the last import, and the record of the picks that were made since. "Picking a setting" says what a pick is.
 
-- `FileDefinitionStorage` keeps the definitions in one file, which is itself a definitions document, and the record in a second file beside it. A save replaces its file in one step, and both are there again when the app starts the next time.
-- `InMemoryDefinitionStorage` keeps both in memory, and they are gone when the process ends. A store that is created without a storage uses it, which suits UI tests:
+- File storage (`FileDefinitionStorage`) keeps the definitions in one file, which is itself a definitions document, and the record in a second file beside it. A save replaces its file in one step, and both are there again when the app starts the next time.
+- In-memory storage (`InMemoryDefinitionStorage`) keeps both in memory, and they are gone when the process ends. A store that is given no storage uses it, which suits UI tests:
 
   ```swift
   let store = try DefinitionStore()
@@ -92,7 +92,7 @@ The package chooses no location for the files. The app decides where the file of
 
 The record lies in the same directory, under the name of the file of the definitions with `.picks` in front of its extension: `definitions.json` gives `definitions.picks.json`. The file exists only while there are picks, and `pickRecordURL` of the storage states its place. The record holds identifiers of services and of scenarios, and no response. A directory of their own for both files is the simplest way to protect them alike and to keep both out of a backup.
 
-An app can also supply a storage of its own, which is a type that conforms to `DefinitionStorage`. Such a storage keeps the definitions that it is given, and it keeps the record of picks as bytes that it gives back as they are. This one keeps both in properties, where a storage of an app keeps them with the data of that app:
+An app can also supply custom storage, which is a type that conforms to `DefinitionStorage`. Custom storage keeps the definitions that it is given, and it keeps the record of picks as bytes that it gives back as they are. This one keeps both in properties, where an app would keep them with its own data:
 
 ```swift
 struct AppStorage: DefinitionStorage {
@@ -118,7 +118,7 @@ struct AppStorage: DefinitionStorage {
 }
 ```
 
-A storage holds the definitions as the document states them. What a plan changed is not saved, so a storage needs to know nothing of plans, and what was picked is in the record alone.
+Storage holds the definitions as the document states them. What a plan changed is not saved, so storage needs to know nothing of plans, and what was picked is in the record alone.
 
 ## Answering a request
 
@@ -292,13 +292,13 @@ try await store.pickPlan(planID)
 
 ### What is remembered
 
-With a `FileDefinitionStorage`, the picks are there again when the app starts the next time. A store applies them when it is created, after the default plan. A picked setting then counts in the place of the one that the document and its default plan give, and every setting that was not picked is as they give it. A store without a storage keeps its picks as long as the process lasts.
+With file storage, the picks are there again when the app starts the next time. A store applies them when it is created, after the default plan. A picked setting then counts in the place of the one that the document and its default plan give, and every setting that was not picked is as they give it. A store with in-memory storage keeps its picks as long as the process lasts.
 
 A pick lasts until another pick changes the same setting of the same service, until the picks are taken back, or until a document is imported. An import drops all picks, because they were made for the definitions from before. That holds also when the same document is imported again.
 
 The picks are kept in a record beside the definitions, see "Where the definitions are kept". A record that cannot be read, or that was made for other definitions, never keeps a store from starting: the store starts without picks. A record that cannot be read keeps no document from being imported either.
 
-Picks that an import dropped stay dropped. A storage can be left with the record of an earlier document, for example when the app is ended in the middle of an import. That record counts for nothing, and an import of the earlier document removes it before it saves the definitions. An import that cannot remove it fails with a `StorageFailure` and changes nothing, because the picks of that record would count again otherwise.
+Picks that an import dropped stay dropped. The storage can be left with the record of an earlier document, for example when the app is ended in the middle of an import. That record counts for nothing, and an import of the earlier document removes it before it saves the definitions. An import that cannot remove it fails with a `StorageFailure` and changes nothing, because the picks of that record would count again otherwise.
 
 ### Taking the picks back
 

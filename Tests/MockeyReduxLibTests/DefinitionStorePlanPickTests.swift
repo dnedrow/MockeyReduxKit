@@ -32,7 +32,7 @@ struct DefinitionStorePlanPickTests {
         try DefinitionStore(storage: InMemoryDefinitionStorage(definitions ?? stated))
     }
 
-    /// Returns a store that keeps the file of the tests, after it imported the given definitions, or those
+    /// Returns a store with file storage for the file of the tests, after it imported the given definitions, or those
     /// of the tests.
     private func storeAfterAnImport(of definitions: Definitions? = nil) async throws -> DefinitionStore {
         let store = try DefinitionStore(storage: storage)
@@ -40,7 +40,7 @@ struct DefinitionStorePlanPickTests {
         return store
     }
 
-    /// Returns the services of a store that starts with a storage for the file of the tests, as an app has
+    /// Returns the services of a store that starts with file storage for the file of the tests, as an app has
     /// them when it starts again.
     private func servicesAfterARelaunch() async throws -> [Service] {
         try await DefinitionStore(storage: storage).definitions.services
@@ -239,7 +239,7 @@ struct DefinitionStorePlanPickTests {
 
     // Storage after a plan was picked
 
-    @Test func aStorageIsGivenARecordOfPicksAndNoDefinitionsWhenAPlanIsPicked() async throws {
+    @Test func theStorageIsGivenARecordOfPicksAndNoDefinitionsWhenAPlanIsPicked() async throws {
         let storage = RecordingStorage()
         let store = try DefinitionStore(storage: storage)
         try await store.importDocument(Picking.document(stated))

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Holds the current definitions, and keeps what lasts from one launch of an app to the next in a storage:
+/// Holds the current definitions, and keeps what lasts from one launch of an app to the next in its storage:
 /// the definitions of the last import, and the picks that were made since.
 ///
 /// A store starts with the definitions of its storage, and an import puts the definitions of a document in
@@ -61,7 +61,7 @@ public actor DefinitionStore {
     /// ``resetPicks()`` replaces or removes it.
     ///
     /// - Parameter storage: Where the store keeps the definitions that it imports and the picks that are
-    ///   made. Without one, the store keeps them in memory, and they are gone when the process ends.
+    ///   made. By default, the store keeps them in memory, and they are gone when the process ends.
     /// - Throws: A ``StorageFailure`` when the storage cannot give its definitions.
     public init(storage: any DefinitionStorage = InMemoryDefinitionStorage()) throws(StorageFailure) {
         let stored = try storage.load()
@@ -102,7 +102,7 @@ public actor DefinitionStore {
     /// The picks were made for the definitions from before, so the import drops them, also when the document
     /// is the one that was imported before.
     ///
-    /// A storage can still hold picks that were made for the document at an earlier time, before another
+    /// The storage can still hold picks that were made for the document at an earlier time, before another
     /// document took its place: an import that is cut off, or that cannot remove the record, leaves them
     /// behind. They count for nothing in the meantime, and the import drops them before the storage is given
     /// the definitions, so they never count again.
@@ -110,8 +110,8 @@ public actor DefinitionStore {
     /// - Parameter document: The bytes of the document, which is JSON in UTF-8.
     /// - Returns: The current definitions after the import, which are the definitions of the document with
     ///   their default plan applied.
-    /// - Throws: The ``DocumentFault`` of a document that is refused, or the ``StorageFailure`` of a storage
-    ///   that cannot store the definitions or cannot drop picks that would count for them. Either way, the
+    /// - Throws: The ``DocumentFault`` of a document that is refused, or a ``StorageFailure`` when the storage
+    ///   cannot store the definitions or cannot drop picks that would count for them. Either way, the
     ///   current definitions and the picks are as they were before, and the storage holds the definitions
     ///   that it held.
     @discardableResult
@@ -241,8 +241,8 @@ public actor DefinitionStore {
     ///     identifier, the one that the definitions list first is picked for.
     /// - Returns: The service as it is after the pick.
     /// - Throws: ``ServiceNotFound`` when no service of the current definitions has the identifier,
-    ///   ``ScenarioNotFound`` when the service has no scenario with the identifier, or the
-    ///   ``StorageFailure`` of a storage that cannot store the pick. Either way, the current definitions
+    ///   ``ScenarioNotFound`` when the service has no scenario with the identifier, or a
+    ///   ``StorageFailure`` when the storage cannot store the pick. Either way, the current definitions
     ///   and the picks are as they were before.
     @discardableResult
     public func pickDefaultScenario(_ scenario: ScenarioID, for service: ServiceID) throws -> Service {
@@ -264,8 +264,8 @@ public actor DefinitionStore {
     ///   - service: The identifier of a service of the current definitions. Of several services with the
     ///     identifier, the one that the definitions list first is picked for.
     /// - Returns: The service as it is after the pick.
-    /// - Throws: ``ServiceNotFound`` when no service of the current definitions has the identifier, or the
-    ///   ``StorageFailure`` of a storage that cannot store the pick. Either way, the current definitions
+    /// - Throws: ``ServiceNotFound`` when no service of the current definitions has the identifier, or a
+    ///   ``StorageFailure`` when the storage cannot store the pick. Either way, the current definitions
     ///   and the picks are as they were before.
     @discardableResult
     public func pickResponseMode(_ responseMode: ResponseMode, for service: ServiceID) throws -> Service {
@@ -283,8 +283,8 @@ public actor DefinitionStore {
     ///   - service: The identifier of a service of the current definitions. Of several services with the
     ///     identifier, the one that the definitions list first is picked for.
     /// - Returns: The service as it is after the pick.
-    /// - Throws: ``ServiceNotFound`` when no service of the current definitions has the identifier, or the
-    ///   ``StorageFailure`` of a storage that cannot store the pick. Either way, the current definitions
+    /// - Throws: ``ServiceNotFound`` when no service of the current definitions has the identifier, or a
+    ///   ``StorageFailure`` when the storage cannot store the pick. Either way, the current definitions
     ///   and the picks are as they were before.
     @discardableResult
     public func pickDelay(milliseconds: Int, for service: ServiceID) throws -> Service {
@@ -305,8 +305,8 @@ public actor DefinitionStore {
     /// - Parameter id: The identifier of a plan of the current definitions.
     /// - Returns: What applying the plan did: the plan, the items that were skipped, and the scenario names
     ///   that named no scenario.
-    /// - Throws: ``PlanNotFound`` when no plan of the current definitions has the identifier, or the
-    ///   ``StorageFailure`` of a storage that cannot store the picks. Either way, the current definitions
+    /// - Throws: ``PlanNotFound`` when no plan of the current definitions has the identifier, or a
+    ///   ``StorageFailure`` when the storage cannot store the picks. Either way, the current definitions
     ///   and the picks are as they were before.
     @discardableResult
     public func pickPlan(_ id: PlanID) throws -> PlanApplyReport {
@@ -324,8 +324,8 @@ public actor DefinitionStore {
     /// - Parameter name: The name of a plan of the current definitions.
     /// - Returns: What applying the plan did: the plan, the items that were skipped, and the scenario names
     ///   that named no scenario.
-    /// - Throws: ``PlanNotFound`` when no plan of the current definitions has the name, or the
-    ///   ``StorageFailure`` of a storage that cannot store the picks. Either way, the current definitions
+    /// - Throws: ``PlanNotFound`` when no plan of the current definitions has the name, or a
+    ///   ``StorageFailure`` when the storage cannot store the picks. Either way, the current definitions
     ///   and the picks are as they were before.
     @discardableResult
     public func pickPlan(named name: String) throws -> PlanApplyReport {
@@ -346,7 +346,7 @@ public actor DefinitionStore {
     /// was applied, it leads back to the definitions of the last load.
     ///
     /// - Returns: The current definitions after the picks were taken back.
-    /// - Throws: The ``StorageFailure`` of a storage that cannot remove the record. The current definitions
+    /// - Throws: A ``StorageFailure`` when the storage cannot remove the record. The current definitions
     ///   and the picks are as they were before.
     @discardableResult
     public func resetPicks() throws(StorageFailure) -> Definitions {

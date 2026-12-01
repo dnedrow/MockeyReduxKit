@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines how the package holds definitions and keeps them from one launch of an app to the next: the current definitions, replacing them with the definitions of an imported document, when a change is saved, the guarantees for the stored file, the record of picks that a storage keeps beside the definitions, and loading at startup.
+Defines how the package holds definitions and keeps them from one launch of an app to the next: the current definitions, replacing them with the definitions of an imported document, when a change is saved, the guarantees for the stored file, the record of picks that the storage keeps beside the definitions, and loading at startup.
 
 ## Requirements
 
@@ -66,7 +66,7 @@ When an imported document is refused, the import SHALL fail with the fault of th
 - **THEN** the import fails with a fault that states the format version, the current definitions still hold the service `Orders`, and the file is byte-identical
 
 #### Scenario: Refused document after a pick
-- **GIVEN** a delay of 500 ms was picked for `Customers` with a storage that keeps a file
+- **GIVEN** a delay of 500 ms was picked for `Customers` with file storage
 - **WHEN** a document with the format version 2 is imported
 - **THEN** the import fails, `Customers` still has a delay of 500 ms, and the file of the document and the file of the record are byte-identical
 
@@ -74,17 +74,17 @@ When an imported document is refused, the import SHALL fail with the fault of th
 An import SHALL report success only after the storage holds the new definitions. When the storage cannot store them, the import SHALL fail with an explanation, and the current definitions SHALL be as they were before the import.
 
 #### Scenario: Acknowledged import is in the file
-- **GIVEN** a storage that keeps a file
+- **GIVEN** file storage
 - **WHEN** an import reports success
 - **THEN** the file already holds the definitions of the imported document
 
 #### Scenario: The directory of the file does not exist yet
-- **GIVEN** a storage that keeps a file in a directory that does not exist
+- **GIVEN** file storage for a file in a directory that does not exist
 - **WHEN** a document is imported
 - **THEN** the directory and the file exist, and the file holds the definitions of the document
 
 #### Scenario: Failed save is not applied
-- **GIVEN** a storage that cannot be written to, and current definitions that hold only the service `Orders`
+- **GIVEN** storage that cannot be written to, and current definitions that hold only the service `Orders`
 - **WHEN** a document that holds only the service `Customers` is imported
 - **THEN** the import fails with an explanation, and the current definitions still hold only the service `Orders`
 
@@ -106,50 +106,50 @@ The system SHALL apply imports one after the other, and it SHALL apply a plan an
 - **THEN** the current definitions are the ones that the import gives, in which `Customers` has a delay of 100 ms, or those with the pick made on them, in which it has a delay of 500 ms
 
 ### Requirement: Definitions survive a relaunch
-With a storage that keeps a file, the definitions of the document that was imported last SHALL be there again when the app starts again with the same file: the current definitions after the start SHALL equal the ones that the import gave, with the picks that were made since applied to them as the service-picks capability defines it. The settings that a plan gave to services since the import SHALL be gone after the start.
+With file storage, the definitions of the document that was imported last SHALL be there again when the app starts again with the same file: the current definitions after the start SHALL equal the ones that the import gave, with the picks that were made since applied to them as the service-picks capability defines it. The settings that a plan gave to services since the import SHALL be gone after the start.
 
 #### Scenario: Start after an import
-- **GIVEN** a document was imported with a storage that keeps a file
-- **WHEN** the app starts again with a storage for the same file
+- **GIVEN** a document was imported with file storage
+- **WHEN** the app starts again with the same file
 - **THEN** the current definitions equal the ones that the import gave, with the same identifiers and in the same order
 
 #### Scenario: Start after a plan was applied
-- **GIVEN** a document with the default plan `Gold path` was imported with a storage that keeps a file, and the plan `Error path` was applied afterwards
-- **WHEN** the app starts again with a storage for the same file
+- **GIVEN** a document with the default plan `Gold path` was imported with file storage, and the plan `Error path` was applied afterwards
+- **WHEN** the app starts again with the same file
 - **THEN** the current definitions equal the ones that the import gave, and the services have the settings of `Gold path`
 
 #### Scenario: Start after a pick
-- **GIVEN** a document was imported with a storage that keeps a file, and a delay of 500 ms was picked for `Customers` afterwards
-- **WHEN** the app starts again with a storage for the same file
+- **GIVEN** a document was imported with file storage, and a delay of 500 ms was picked for `Customers` afterwards
+- **WHEN** the app starts again with the same file
 - **THEN** `Customers` has a delay of 500 ms, and everything else of the current definitions equals what the import gave
 
 ### Requirement: The stored file is a definitions document
-The file in which a storage keeps the definitions SHALL be one definitions document, as the definitions-document capability defines it. The file SHALL hold nothing but that document: picks are kept beside it, and not in it.
+The file in which file storage keeps the definitions SHALL be one definitions document, as the definitions-document capability defines it. The file SHALL hold nothing but that document: picks are kept beside it, and not in it.
 
 #### Scenario: Reading the file as a document
-- **GIVEN** a document was imported with a storage that keeps a file
+- **GIVEN** a document was imported with file storage
 - **WHEN** the file is read as a definitions document
 - **THEN** the definitions that were read equal those of the imported document
 
 ### Requirement: The record of picks is a file beside the definitions document
-A storage that keeps a file SHALL keep the picks in a record of their own: a second file in the directory of the file of the definitions document. It SHALL NOT change the file of the document for a pick. The file of the record SHALL NOT exist before a pick is made, and it SHALL be removed when the picks are taken back and when a document is imported.
+File storage SHALL keep the picks in a record of their own: a second file in the directory of the file of the definitions document. It SHALL NOT change the file of the document for a pick. The file of the record SHALL NOT exist before a pick is made, and it SHALL be removed when the picks are taken back and when a document is imported.
 
 #### Scenario: A pick leaves the file of the document as it is
-- **GIVEN** a document was imported with a storage that keeps a file
+- **GIVEN** a document was imported with file storage
 - **WHEN** a delay of 500 ms is picked for `Customers`
 - **THEN** the file of the document is byte-identical, and its directory holds one more file, which is the record of picks
 
 #### Scenario: No record before the first pick
-- **WHEN** a document is imported with a storage that keeps a file
+- **WHEN** a document is imported with file storage
 - **THEN** the directory of the file holds the file of the document and nothing else
 
 #### Scenario: Taking the picks back removes the record
-- **GIVEN** a delay of 500 ms was picked for `Customers` with a storage that keeps a file
+- **GIVEN** a delay of 500 ms was picked for `Customers` with file storage
 - **WHEN** the picks are taken back
 - **THEN** the directory of the file holds the file of the document and nothing else
 
 #### Scenario: An import removes the record
-- **GIVEN** a delay of 500 ms was picked for `Customers` with a storage that keeps a file
+- **GIVEN** a delay of 500 ms was picked for `Customers` with file storage
 - **WHEN** a document is imported
 - **THEN** the directory of the file holds the file of the document and nothing else
 
@@ -157,7 +157,7 @@ A storage that keeps a file SHALL keep the picks in a record of their own: a sec
 A reader of the storage file SHALL never see a partially written document, including when the app is ended while the definitions are being saved. After such an end, the file SHALL hold either the complete document from before the save or the complete document from after it.
 
 #### Scenario: App ended during a save
-- **GIVEN** a storage that keeps a file with the definitions of an earlier import
+- **GIVEN** file storage whose file holds the definitions of an earlier import
 - **WHEN** the app is ended while an import is being saved, and the app starts again
 - **THEN** the file is a complete definitions document, which holds the definitions of the earlier import or those of the imported document, and the system starts with the definitions of that file
 
@@ -165,7 +165,7 @@ A reader of the storage file SHALL never see a partially written document, inclu
 A reader of the file of the record SHALL never see a partially written record, including when the app is ended while a pick is being saved. After such an end, the system SHALL start with the picks from before that pick, or with that pick as well.
 
 #### Scenario: App ended during a pick
-- **GIVEN** a delay of 500 ms was picked for `Customers` with a storage that keeps a file
+- **GIVEN** a delay of 500 ms was picked for `Customers` with file storage
 - **WHEN** the app is ended while a pick of the static mode for `Customers` is being saved, and the app starts again
 - **THEN** `Customers` has a delay of 500 ms, and it is in static mode or in the mode that a start without that pick gives
 
@@ -173,7 +173,7 @@ A reader of the file of the record SHALL never see a partially written record, i
 Saving definitions that equal the ones in the file SHALL leave the file byte-identical.
 
 #### Scenario: Same document imported twice
-- **GIVEN** a document was imported with a storage that keeps a file
+- **GIVEN** a document was imported with file storage
 - **WHEN** the same document is imported again
 - **THEN** the file is byte-identical to the file after the first import
 
@@ -181,63 +181,63 @@ Saving definitions that equal the ones in the file SHALL leave the file byte-ide
 At startup the system SHALL make the definitions of its storage, with their default plan applied as the service-plans capability defines it and their picks applied after it, the current definitions. A storage file that does not exist SHALL give empty definitions, and the system SHALL NOT create the file or its directory before there is something to save. When the file cannot be read as a definitions document, startup SHALL fail with a failure that names the file and says what is wrong with it.
 
 #### Scenario: No file yet
-- **WHEN** the system starts with a storage for a file that does not exist
+- **WHEN** the system starts with file storage for a file that does not exist
 - **THEN** the current definitions are empty, and neither the file nor its directory has been created
 
 #### Scenario: File that is no definitions document
 - **GIVEN** a storage file that ends in the middle of a scenario
-- **WHEN** the system starts with a storage for that file
+- **WHEN** the system starts with that file
 - **THEN** startup fails, and the failure names the file and says what is wrong with it
 
 #### Scenario: File of a newer format
 - **GIVEN** a storage file with the format version 2
-- **WHEN** the system starts with a storage for that file
+- **WHEN** the system starts with that file
 - **THEN** startup fails, and the failure states the format version that was found and the versions that are read
 
 #### Scenario: Stored definitions with a default plan
 - **GIVEN** a storage file in which `Customers` is in dynamic mode, and whose default plan puts `Customers` into static mode
-- **WHEN** the system starts with a storage for that file
+- **WHEN** the system starts with that file
 - **THEN** `Customers` is in static mode in the current definitions, and the file is byte-identical
 
 #### Scenario: Stored definitions with a default plan and a pick
 - **GIVEN** a storage file whose default plan puts `Customers` into static mode with a delay of 250 ms, and beside it the record of a pick that gave `Customers` a delay of 500 ms
-- **WHEN** the system starts with a storage for that file
+- **WHEN** the system starts with that file
 - **THEN** `Customers` is in static mode with a delay of 500 ms in the current definitions, and the file of the document and the file of the record are byte-identical
 
 ### Requirement: Storage in memory
-The system SHALL offer a storage that keeps definitions and picks in memory only and touches no file. It SHALL be the storage of a caller that names none. Definitions and picks in such a storage SHALL be gone when the process ends.
+The system SHALL offer in-memory storage, which keeps definitions and picks in memory only and touches no file. It SHALL be the storage of a caller that names none. The definitions and picks that it holds SHALL be gone when the process ends.
 
 #### Scenario: No storage named
-- **WHEN** the system starts without a storage being named, and a document that designates no default plan is imported
+- **WHEN** the system starts with no storage named, and a document that designates no default plan is imported
 - **THEN** the current definitions are those of the document, and no file has been created
 
-#### Scenario: Pick without a storage named
-- **GIVEN** the system started without a storage being named, and a document that holds the service `Customers` was imported
+#### Scenario: Pick with no storage named
+- **GIVEN** the system started with no storage named, and a document that holds the service `Customers` was imported
 - **WHEN** a delay of 500 ms is picked for `Customers`
 - **THEN** `Customers` has a delay of 500 ms in the current definitions, and no file has been created
 
 ### Requirement: Replaceable storage
-A caller SHALL be able to supply a storage of its own in the place of the ones that the system offers. The system SHALL load the definitions that this storage gives it at startup as it loads those of any storage, and it SHALL give the storage the complete definitions of the document for every import that succeeds. It SHALL give the storage nothing when a plan is applied.
+A caller SHALL be able to supply storage of its own, which is custom storage, in the place of the kinds that the system offers. The system SHALL load the definitions that custom storage gives it at startup as it loads those of any storage, and it SHALL give the storage the complete definitions of the document for every import that succeeds. It SHALL give the storage nothing when a plan is applied.
 
-#### Scenario: Storage of the caller
-- **GIVEN** the system was started with a storage that the caller supplied, which gave the service `Orders` at startup
+#### Scenario: Custom storage
+- **GIVEN** the system was started with custom storage, which gave the service `Orders` at startup
 - **WHEN** a document that holds only the service `Customers` is imported
 - **THEN** the current definitions held the service `Orders` before the import, and the storage has been given definitions whose only service is `Customers`
 
-### Requirement: A storage keeps the record of picks
-The system SHALL ask its storage for the record of picks at startup. It SHALL give the storage the record whenever a pick is made, and it SHALL tell the storage to keep none whenever the picks are taken back or a document is imported. It SHALL give the storage no definitions for a pick. A storage that a caller supplied SHALL make picks last from one start to the next when it gives back the record that it was given last.
+### Requirement: The storage keeps the record of picks
+The system SHALL ask its storage for the record of picks at startup. It SHALL give the storage the record whenever a pick is made, and it SHALL tell the storage to keep none whenever the picks are taken back or a document is imported. It SHALL give the storage no definitions for a pick. Custom storage SHALL make picks last from one start to the next when it gives back the record that it was given last.
 
-#### Scenario: Storage of the caller is given the record
-- **GIVEN** the system was started with a storage that the caller supplied, which records what it is given
+#### Scenario: Custom storage is given the record
+- **GIVEN** the system was started with custom storage, which records what it is given
 - **WHEN** a delay of 500 ms is picked for `Customers`
 - **THEN** the storage has been given a record of picks, and it has been given no definitions
 
-#### Scenario: Storage of the caller gives the record back
-- **GIVEN** a system with a storage that the caller supplied, in which a delay of 500 ms was picked for `Customers`
+#### Scenario: Custom storage gives the record back
+- **GIVEN** a system with custom storage, in which a delay of 500 ms was picked for `Customers`
 - **WHEN** another system starts with what that storage holds
 - **THEN** `Customers` has a delay of 500 ms in the current definitions
 
-#### Scenario: Storage of the caller is told to keep no record
-- **GIVEN** the system was started with a storage that the caller supplied, which records what it is given, and a delay of 500 ms was picked for `Customers`
+#### Scenario: Custom storage is told to keep no record
+- **GIVEN** the system was started with custom storage, which records what it is given, and a delay of 500 ms was picked for `Customers`
 - **WHEN** the picks are taken back
 - **THEN** the storage has been told to keep no record, and it has been given no definitions

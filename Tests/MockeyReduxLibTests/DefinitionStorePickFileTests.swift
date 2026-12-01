@@ -2,9 +2,9 @@ import Foundation
 @testable import MockeyReduxLib
 import Testing
 
-/// The picks of a store that keeps a file: the scenarios of "Picks are remembered from one launch to the
+/// The picks of a store with file storage: the scenarios of "Picks are remembered from one launch to the
 /// next" and "How long a pick lasts" of the specification `service-picks`, and the scenarios of the
-/// specification `definition-storage` that are about the two files of a storage when a pick is made.
+/// specification `definition-storage` that are about the two files of file storage when a pick is made.
 struct DefinitionStorePickFileTests {
     private let directory: TemporaryDirectory
     private let customers: ServiceID
@@ -22,7 +22,7 @@ struct DefinitionStorePickFileTests {
         gold = try Picking.scenario("gold")
     }
 
-    /// Returns a store that keeps the file of the tests, after it imported the given definitions. Without
+    /// Returns a store with file storage for the file of the tests, after it imported the given definitions. Without
     /// definitions, it imported those of the tests of picks, whose default plan puts `Customers` into static
     /// mode with the default scenario `gold` and a delay of 250 ms.
     private func storeAfterAnImport(of definitions: Definitions? = nil) async throws -> DefinitionStore {
@@ -31,7 +31,7 @@ struct DefinitionStorePickFileTests {
         return store
     }
 
-    /// Returns the current definitions of a store that starts with a storage for the file of the tests, as an
+    /// Returns the current definitions of a store that starts with file storage for the file of the tests, as an
     /// app has them when it starts again.
     private func definitionsAfterARelaunch() async throws -> Definitions {
         try await DefinitionStore(storage: storage).definitions
@@ -142,7 +142,7 @@ struct DefinitionStorePickFileTests {
         #expect(try await definitionsAfterARelaunch().services.first?.defaultScenarioID == gold)
     }
 
-    // The two files of a storage
+    // The two files of file storage
 
     @Test func aPickLeavesTheFileOfTheDocumentAsItIsAndPutsTheRecordBesideIt() async throws {
         let store = try await storeAfterAnImport()

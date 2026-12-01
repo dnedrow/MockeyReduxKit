@@ -69,7 +69,7 @@ struct DefinitionStoreRevisionTests {
         #expect(await store.revision == second.revision)
     }
 
-    @Test func theDefinitionsOfAStorageAreTheFirstRevisionOfAStore() async throws {
+    @Test func theDefinitionsOfTheStorageAreTheFirstRevisionOfAStore() async throws {
         let empty = try DefinitionStore()
         let filled = try DefinitionStore(storage: InMemoryDefinitionStorage(Sample.full()))
 

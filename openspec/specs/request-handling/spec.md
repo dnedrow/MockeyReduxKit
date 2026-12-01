@@ -47,8 +47,8 @@ The engine SHALL handle a request under the current definitions of its store. An
 - **THEN** the response is that of the scenario `gold`
 
 #### Scenario: Request after a start with a pick
-- **GIVEN** `gold` was picked as the default scenario of the static-mode service `Customers` with a storage that keeps a file, whose document states the default scenario `silver`
-- **WHEN** an engine is created for a store that starts with a storage for the same file, and a request for `Customers` is the first one that it handles
+- **GIVEN** `gold` was picked as the default scenario of the static-mode service `Customers` with file storage, whose document states the default scenario `silver`
+- **WHEN** an engine is created for a store that starts with the same file, and a request for `Customers` is the first one that it handles
 - **THEN** the response is that of the scenario `gold`
 
 #### Scenario: Request after the picks were taken back

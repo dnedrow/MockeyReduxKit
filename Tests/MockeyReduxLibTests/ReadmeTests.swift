@@ -68,13 +68,13 @@ struct ReadmeTests {
         #expect(fault.description == shown)
     }
 
-    @Test func aStoreWithoutAStorage() async throws {
+    @Test func aStoreThatIsGivenNoStorage() async throws {
         let store = try DefinitionStore()
 
         #expect(await store.definitions == Definitions.empty)
     }
 
-    @Test func aStorageOfAnApp() async throws {
+    @Test func customStorage() async throws {
         var storage = AppStorage()
         let record = Data("a record of picks".utf8)
 
@@ -289,7 +289,7 @@ struct ReadmeTests {
         #expect(await relaunched.definitions == imported)
     }
 
-    /// Returns a store that keeps the file of the tests, after it imported the definitions of the tests of
+    /// Returns a store with file storage for the file of the tests, after it imported the definitions of the tests of
     /// "Applying a plan". Their default plan puts `Customers` and `Orders` into static mode without a delay,
     /// with the default scenarios `gold` and `ok`.
     private func storeWithAFile() async throws -> DefinitionStore {
@@ -298,7 +298,7 @@ struct ReadmeTests {
         return store
     }
 
-    /// Returns the services of a store that starts with a storage for the file of the tests, as an app has
+    /// Returns the services of a store that starts with file storage for the file of the tests, as an app has
     /// them when it starts again.
     private func servicesAfterARelaunch() async throws -> [Service] {
         try await DefinitionStore(storage: FileDefinitionStorage(fileURL: storageFile)).definitions.services
@@ -424,7 +424,7 @@ struct ReadmeTests {
     }
 }
 
-/// The storage of an app that "Where the definitions are kept" shows.
+/// The custom storage that "Where the definitions are kept" shows.
 private struct AppStorage: DefinitionStorage {
     private var definitions = Definitions.empty
     private var pickRecord: Data?

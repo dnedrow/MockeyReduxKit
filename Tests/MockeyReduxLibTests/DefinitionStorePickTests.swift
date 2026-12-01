@@ -3,8 +3,8 @@ import Foundation
 import Testing
 
 /// The picks of single settings of a service: the scenarios of "Picking a setting of a service" and "Which
-/// service and which scenario a pick names" of the specification `service-picks`, what a storage of the
-/// caller is given for a pick, and what becomes of a pick that cannot be saved. The cases that designate a
+/// service and which scenario a pick names" of the specification `service-picks`, what custom storage is
+/// given for a pick, and what becomes of a pick that cannot be saved. The cases that designate a
 /// default scenario and that name a service that does not exist are those of `ScenarioChangesTest` and
 /// `ServiceChangesTest` of Mockey Redux.
 struct DefinitionStorePickTests {
@@ -170,9 +170,9 @@ struct DefinitionStorePickTests {
         #expect(await store.definitions.services.last == second)
     }
 
-    // What a storage is given for a pick
+    // What the storage is given for a pick
 
-    @Test func aStorageOfTheCallerIsGivenTheRecordOfAPickAndNoDefinitions() async throws {
+    @Test func customStorageIsGivenTheRecordOfAPickAndNoDefinitions() async throws {
         let stated = try Picking.definitions()
         let storage = RecordingStorage(holding: stated)
         let store = try DefinitionStore(storage: storage)
@@ -186,7 +186,7 @@ struct DefinitionStorePickTests {
         #expect(storage.held == stated)
     }
 
-    @Test func aStorageOfTheCallerIsGivenAllPicksWithEveryPick() async throws {
+    @Test func customStorageIsGivenAllPicksWithEveryPick() async throws {
         let storage = try RecordingStorage(holding: Picking.definitions())
         let store = try DefinitionStore(storage: storage)
 
@@ -202,7 +202,7 @@ struct DefinitionStorePickTests {
         #expect(storage.saves.isEmpty)
     }
 
-    @Test func aStorageOfTheCallerThatGivesBackItsRecordMakesAPickLastUntilTheNextStart() async throws {
+    @Test func customStorageThatGivesBackItsRecordMakesAPickLastUntilTheNextStart() async throws {
         let storage = try RecordingStorage(holding: Picking.definitions())
         try await DefinitionStore(storage: storage).pickDelay(milliseconds: 500, for: customers)
 
@@ -223,7 +223,7 @@ struct DefinitionStorePickTests {
         #expect(Picking.picks(in: storage.record) == Picking.picks(PickedSettings(delayMillis: 250), for: customers))
     }
 
-    @Test func aPickInAStoreWithoutAStorageCountsAndIsKeptInMemoryOnly() async throws {
+    @Test func aPickInAStoreThatIsGivenNoStorageCountsAndIsKeptInMemoryOnly() async throws {
         let store = try DefinitionStore()
         try await store.importDocument(Picking.document(Picking.definitions()))
 

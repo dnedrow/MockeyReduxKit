@@ -70,7 +70,7 @@ enum Picking {
         return picks
     }
 
-    /// Returns the record of the picks, made for the given definitions, as a storage keeps it.
+    /// Returns the record of the picks, made for the given definitions, as the storage keeps it.
     static func record(_ picks: Picks, for definitions: Definitions) throws -> Data {
         try PickRecord(fingerprint: definitions.fingerprint(), picks: picks).data()
     }

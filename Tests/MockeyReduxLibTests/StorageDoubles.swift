@@ -2,7 +2,7 @@ import Foundation
 import MockeyReduxLib
 import os
 
-/// A storage of a test, which records the definitions and the records of picks that it is given, and which
+/// Storage for tests, which records the definitions and the records of picks that it is given, and which
 /// can refuse to save either.
 final class RecordingStorage: DefinitionStorage {
     private struct State: Sendable {
@@ -117,7 +117,7 @@ final class RecordingStorage: DefinitionStorage {
     }
 }
 
-/// A storage of a test that cannot give its definitions, and that cannot give its record either.
+/// Storage for tests that cannot give its definitions, and that cannot give its record either.
 struct UnreadableStorage: DefinitionStorage {
     func load() throws(StorageFailure) -> Definitions {
         throw StorageFailure("The storage cannot be read.")

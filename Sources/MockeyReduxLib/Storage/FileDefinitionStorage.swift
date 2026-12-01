@@ -1,6 +1,6 @@
 import Foundation
 
-/// A storage that keeps the definitions in one file, which is a definitions document, and the record of picks
+/// Storage that keeps the definitions in one file, which is a definitions document, and the record of picks
 /// in a second file beside it.
 ///
 /// A save replaces its file in one step, so a reader of a file never sees a part of a document or of a
@@ -22,7 +22,7 @@ public struct FileDefinitionStorage: DefinitionStorage {
         return fileExtension.isEmpty ? named : named.appendingPathExtension(fileExtension)
     }
 
-    /// Creates a storage for the given file.
+    /// Creates file storage for the given file.
     ///
     /// Nothing is created yet: the file and its directory come into being when definitions are saved, and the
     /// file of the record when a record is saved.

@@ -50,7 +50,7 @@ struct DefinitionStorePickStartTests {
         #expect(names == ["definitions.json", "definitions.picks.json"])
     }
 
-    @Test func aStorageOfTheCallerThatHoldsARecordGivesItsPicksAtTheStartAndIsGivenNothing() async throws {
+    @Test func customStorageThatHoldsARecordGivesItsPicksAtTheStartAndIsGivenNothing() async throws {
         let storage = try RecordingStorage(holding: stated, record: Picking.record(delayOfCustomers, for: stated))
 
         let store = try DefinitionStore(storage: storage)
@@ -158,7 +158,7 @@ struct DefinitionStorePickStartTests {
         #expect(try await store.definitions == Picking.loaded())
     }
 
-    @Test func aStorageThatFailsToLoadItsRecordGivesAStoreWithoutPicks() async throws {
+    @Test func storageThatFailsToLoadItsRecordGivesAStoreWithoutPicks() async throws {
         let record = try Picking.record(delayOfCustomers, for: stated)
         let storage = RecordingStorage(holding: stated, record: record, failsToLoadRecord: true)
 

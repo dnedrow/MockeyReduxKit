@@ -2,8 +2,8 @@ import Foundation
 import MockeyReduxLib
 import Testing
 
-/// The scenarios of the specification `definition-storage` that are about the file of the record of picks: a
-/// storage that keeps a file keeps the record in a second file beside the file of the definitions document.
+/// The scenarios of the specification `definition-storage` that are about the file of the record of picks:
+/// file storage keeps the record in a second file beside the file of the definitions document.
 struct FilePickRecordTests {
     private let directory: TemporaryDirectory
     private let record = Data("a record of picks".utf8)
@@ -60,7 +60,7 @@ struct FilePickRecordTests {
         #expect(try storage.loadPickRecord() == bytes)
     }
 
-    @Test func aStorageForTheSameFileLoadsTheRecordThatWasSavedLast() throws {
+    @Test func fileStorageForTheSameFileLoadsTheRecordThatWasSavedLast() throws {
         try storage.savePickRecord(Data("an earlier record".utf8))
         try storage.savePickRecord(record)
 
