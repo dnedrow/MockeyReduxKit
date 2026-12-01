@@ -63,7 +63,7 @@ private extension Target {
 
         static let deviceMockey = testTarget(
             name: .Tests.deviceMockey,
-            dependencies: [.deviceMockey, .mockeyReduxLib],
+            dependencies: [.deviceMockey, .mockeyReduxLib, .mockeyReduxKit],
             swiftSettings: [.approachableConcurrency]
         )
     }
@@ -72,6 +72,7 @@ private extension Target {
 // MARK: - Target Dependencies
 
 private extension Target.Dependency {
+    static let mockeyReduxKit = byName(name: .mockeyReduxKit)
     static let mockeyReduxLib = byName(name: .mockeyReduxLib)
     static let deviceMockey = byName(name: .deviceMockey)
 }
