@@ -2,15 +2,18 @@
 ///
 /// A pick is one of the settings that a plan gives to a service: the default scenario, the response mode, or
 /// the delay. Whatever was not picked is left to the definitions and to the plans that are applied to them.
-struct PickedSettings: Hashable, Sendable {
+///
+/// The settings can be read and not changed. They are picked with a ``DefinitionStore``, which states them in
+/// its ``DefinitionStore/picks``.
+public struct PickedSettings: Hashable, Sendable {
     /// The identifier of the scenario that was picked as the default scenario, or `nil` when none was picked.
-    var defaultScenarioID: ScenarioID?
+    public internal(set) var defaultScenarioID: ScenarioID?
 
     /// The response mode that was picked, or `nil` when none was picked.
-    var responseMode: ResponseMode?
+    public internal(set) var responseMode: ResponseMode?
 
     /// The delay of a response in milliseconds that was picked, or `nil` when none was picked.
-    var delayMillis: Int?
+    public internal(set) var delayMillis: Int?
 
     /// Whether no setting was picked.
     var isEmpty: Bool {
@@ -41,15 +44,19 @@ struct ServicePick: Hashable, Sendable {
 ///
 /// A pick is remembered for the setting that it names, and for nothing else. A later pick of the same setting
 /// of the same service takes the place of the earlier one, and every other pick stays as it is.
-struct Picks: Hashable, Sendable {
-    /// The picked settings of each service that has a pick, under the identifier of that service.
-    private(set) var settings: [ServiceID: PickedSettings] = [:]
+///
+/// A store states its picks in ``DefinitionStore/picks``. The picks can be read and not changed: a pick is made
+/// with the store, and ``DefinitionStore/resetPicks()`` and an import take all picks back.
+public struct Picks: Hashable, Sendable {
+    /// The picked settings of each service that has a pick, under the identifier of that service. A service
+    /// without a pick has no entry.
+    public private(set) var settings: [ServiceID: PickedSettings] = [:]
 
     /// No picks.
-    static let empty = Picks()
+    public static let empty = Picks()
 
     /// Whether nothing is picked.
-    var isEmpty: Bool {
+    public var isEmpty: Bool {
         settings.isEmpty
     }
 

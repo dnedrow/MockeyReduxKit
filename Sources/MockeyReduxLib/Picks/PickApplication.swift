@@ -3,7 +3,7 @@
 extension Definitions {
     /// Returns the service with the identifier, or `nil` when the definitions hold no such service. Of
     /// several services with the identifier, it is the one that the definitions list first.
-    func service(_ id: ServiceID) -> Service? {
+    public func service(_ id: ServiceID) -> Service? {
         services.first { $0.id == id }
     }
 

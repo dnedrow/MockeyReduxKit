@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Reading the picks:** `picks` of `DefinitionStore` states what is picked. `settings` of `Picks` has an entry for each service that has a pick, under the identifier of that service, and `defaultScenarioID`, `responseMode`, and `delayMillis` of `PickedSettings` are each `nil` unless that setting was picked. The picks can be read and not changed, and a plan that is applied with `applyPlan(_:)` or `applyPlan(named:)` leaves them as they are.
+- **Lookups:** Five lookups of the engine are public: `service(_:)` and `defaultPlan` of `Definitions`, and `defaultScenario`, `errorScenario`, and `effectiveResponseMode` of `Service`. They state what the engine works out from the definitions, such as that the first scenario is the default scenario of a service that designates none, and that a service without scenarios is handled in proxy mode.
+
 ### Changed
 
 - **Breaking:** The package requires iOS 18 or later, where it required iOS 15. An app with an earlier deployment target can no longer use the package, and that holds for `MockeyReduxLib` alone as well. Such an app stays on 1.0.0-alpha.3.

@@ -26,7 +26,9 @@ extension Definitions {
 
     /// The default plan: the plan that the settings designate, or `nil` when they designate none, or one that
     /// the definitions do not hold.
-    var defaultPlan: Plan? {
+    ///
+    /// - Complexity: O(*n*), where *n* is the number of plans.
+    public var defaultPlan: Plan? {
         settings.defaultPlanID.flatMap { plan($0) }
     }
 

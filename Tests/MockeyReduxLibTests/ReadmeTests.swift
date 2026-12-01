@@ -344,6 +344,36 @@ struct ReadmeTests {
         #expect(try await servicesAfterARelaunch() == picked)
     }
 
+    @Test func readingThePicks() async throws {
+        let store = try await storeWithAFile()
+        let serviceID = await store.definitions.services[0].id
+        let ordersID = await store.definitions.services[1].id
+        try await store.pickDelay(milliseconds: 500, for: serviceID)
+        try await store.pickResponseMode(.dynamic, for: ordersID)
+        var shown = [Int]()
+
+        let picks = await store.picks
+
+        if let picked = picks.settings[serviceID], let delay = picked.delayMillis {
+            // A delay was picked for the service.
+            print(delay)
+            shown.append(delay)
+        }
+
+        let current = await store.definitions
+        let pickedServices = picks.settings.keys.compactMap { current.service($0) }
+
+        try await store.applyPlan(named: "Error path")
+        #expect(shown == [500])
+        #expect(picks.isEmpty == false)
+        #expect(picks.settings[serviceID]?.responseMode == nil)
+        #expect(picks.settings[serviceID]?.defaultScenarioID == nil)
+        #expect(picks.settings[ordersID]?.responseMode == .dynamic)
+        #expect(Set(pickedServices.map(\.name)) == ["Customers", "Orders"])
+        #expect(await store.picks == picks)
+        #expect(await store.definitions.services.first?.delayMillis == 0)
+    }
+
     @Test func takingThePicksBack() async throws {
         let store = try await storeWithAFile()
         let imported = await store.definitions

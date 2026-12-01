@@ -14,7 +14,8 @@ import Foundation
 /// - A caller picks a setting of one service with ``pickDefaultScenario(_:for:)``,
 ///   ``pickResponseMode(_:for:)``, or ``pickDelay(milliseconds:for:)``, or the settings of a plan with
 ///   ``pickPlan(_:)`` or ``pickPlan(named:)``. A pick is remembered: the storage keeps it beside the
-///   definitions, and it counts again at the next launch. ``resetPicks()`` takes all picks back.
+///   definitions, and it counts again at the next launch. ``resetPicks()`` takes all picks back, and
+///   ``picks`` states what is picked.
 ///
 /// The storage holds the definitions as they were imported, and a pick never changes them. An import saves
 /// the definitions of its document first and makes them current afterwards, and a pick is saved before it
@@ -24,6 +25,14 @@ public actor DefinitionStore {
     ///
     /// A value that was read does not change: an import, a plan, and a pick give the store a new value.
     public private(set) var definitions: Definitions
+
+    /// The picks that count: for each service that has a pick, the settings that were picked for it. They
+    /// are the picks of the storage at the start, and the ones that were made since.
+    ///
+    /// A value that was read does not change: a pick, the pick of a plan, ``resetPicks()``, and an import
+    /// give the store a new value. A plan that a caller applies leaves the picks as they are, also where it
+    /// changes a picked setting in ``definitions``.
+    public private(set) var picks: Picks
 
     /// How many changes took effect: every import, every plan that a caller applied, every pick, and every
     /// time the picks were taken back. Whoever compiles something from the definitions keeps it for one
@@ -40,9 +49,6 @@ public actor DefinitionStore {
     /// The current definitions as they would be without any pick: what the last load gave, with every plan
     /// that a caller applied since. Taking the picks back makes them current.
     private var unpicked: Definitions
-
-    /// The picks that count: those of the storage at the start, and the ones that were made since.
-    private var picks: Picks
 
     /// The fingerprint of the definitions that the storage holds, which the record of picks states. It is
     /// `nil` when those definitions cannot be written as a document, and nothing is remembered then.

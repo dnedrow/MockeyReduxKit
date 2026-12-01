@@ -53,6 +53,8 @@ for service in current.services {
 }
 ```
 
+The definitions also answer what the engine works out from them. `service(_:)` finds a service by its identifier, and `defaultPlan` is the default plan, when the settings designate a plan that the definitions hold. A service states its `defaultScenario`, which is its first scenario when it designates none, its `errorScenario`, and its `effectiveResponseMode`. That is the mode in which the service is handled: proxy for a service without scenarios, whatever its response mode is.
+
 An import also applies the default plan of the document, when the document designates one. "Applying a plan" says what that means. It drops the picks that were made before as well, see "Picking a setting".
 
 ## A document that is refused
@@ -299,6 +301,30 @@ A pick lasts until another pick changes the same setting of the same service, un
 The picks are kept in a record beside the definitions, see "Where the definitions are kept". A record that cannot be read, or that was made for other definitions, never keeps a store from starting: the store starts without picks. A record that cannot be read keeps no document from being imported either.
 
 Picks that an import dropped stay dropped. The storage can be left with the record of an earlier document, for example when the app is ended in the middle of an import. That record counts for nothing, and an import of the earlier document removes it before it saves the definitions. An import that cannot remove it fails with a `StorageFailure` and changes nothing, because the picks of that record would count again otherwise.
+
+### Reading the picks
+
+A store states what is picked, which a screen needs to mark a picked setting:
+
+```swift
+let picks = await store.picks
+
+if let picked = picks.settings[serviceID], let delay = picked.delayMillis {
+    // A delay was picked for the service.
+    print(delay)
+}
+```
+
+`picks.settings` has an entry for each service that has a pick, under the identifier of that service. Of an entry, `defaultScenarioID`, `responseMode`, and `delayMillis` are each `nil` unless that setting was picked. `picks.isEmpty` says whether nothing is picked.
+
+`service(_:)` of the definitions finds the service that an identifier names:
+
+```swift
+let current = await store.definitions
+let pickedServices = picks.settings.keys.compactMap { current.service($0) }
+```
+
+The picks can be read and not changed: a pick is made with the operations above, and it is taken back as the next part describes. A plan that is applied with `applyPlan` is no pick, so it leaves the picks as they are, also where it changes a picked setting in the current definitions.
 
 ### Taking the picks back
 
