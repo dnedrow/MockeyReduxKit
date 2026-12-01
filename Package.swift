@@ -67,6 +67,13 @@ let package = Package(
             swiftSettings: [
                 .enableUpcomingFeature("ApproachableConcurrency")
             ],
+        ),
+        .testTarget(
+            name: "MockeyReduxUITests",
+            dependencies: ["MockeyReduxUI", "MockeyReduxLib"],
+            swiftSettings: [
+                .enableUpcomingFeature("ApproachableConcurrency")
+            ]
         )
     ]
 )
