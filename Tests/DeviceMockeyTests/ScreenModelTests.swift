@@ -1,6 +1,6 @@
 #if os(iOS)
+@testable import DeviceMockey
 import MockeyReduxLib
-@testable import MockeyReduxUI
 import Observation
 import os
 import Testing

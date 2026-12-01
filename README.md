@@ -15,9 +15,9 @@ The package has three library products, and each has the name of the module to i
 
 - `MockeyReduxKit` re-exports the other two, so `import MockeyReduxKit` gives an app the engine and the user interface. A target of an app or of another package depends on it with `.product(name: "MockeyReduxKit", package: "MockeyReduxKit")`.
 - `MockeyReduxLib` is the engine, which the rest of this document describes. An app that shows no screens of the package can depend on it alone.
-- `MockeyReduxUI` has the SwiftUI screens that an app can show, which "Showing the screens" describes. It depends on `MockeyReduxLib`.
+- `DeviceMockey` has the SwiftUI screens that an app can show, which "Showing the screens" describes. It depends on `MockeyReduxLib`.
 
-The examples below import `MockeyReduxLib`, and the one of "Showing the screens" imports `MockeyReduxUI` as well. They work the same way with `import MockeyReduxKit`.
+The examples below import `MockeyReduxLib`, and the one of "Showing the screens" imports `DeviceMockey` as well. They work the same way with `import MockeyReduxKit`.
 
 ## Importing a definitions document
 
@@ -373,11 +373,11 @@ The service has no scenario with the identifier scn-gone.
 
 ## Showing the screens
 
-`MockeyReduxUI` has the screens on which a person chooses how the services answer. `MockeyView` is the one public type of the module: a SwiftUI view for a definition store. Create it for the store that the engine of the app uses, so that a choice on a screen counts for the requests that the engine is handed afterwards:
+`DeviceMockey` has the screens on which a person chooses how the services answer. `MockeyView` is the one public type of the module: a SwiftUI view for a definition store. Create it for the store that the engine of the app uses, so that a choice on a screen counts for the requests that the engine is handed afterwards:
 
 ```swift
+import DeviceMockey
 import MockeyReduxLib
-import MockeyReduxUI
 import SwiftUI
 
 struct DebugMenu: View {
@@ -446,12 +446,12 @@ swift test
 swiftlint lint --strict Sources Tests Package.swift
 ```
 
-On the Mac, `swift build` and `swift test` cover the engine only. The sources of `MockeyReduxUI` and of its tests are compiled for iOS only, so the Mac compiles both without declarations and runs no test of that module. The next three build the package for iOS, and run the tests of `MockeyReduxUI` on an iOS Simulator:
+On the Mac, `swift build` and `swift test` cover the engine only. The sources of `DeviceMockey` and of its tests are compiled for iOS only, so the Mac compiles both without declarations and runs no test of that module. The next three build the package for iOS, and run the tests of `DeviceMockey` on an iOS Simulator:
 
 ```shell
 xcodebuild build -scheme "MockeyReduxKit-Package" -destination "generic/platform=iOS Simulator" -skipPackagePluginValidation
-xcodebuild test -scheme "MockeyReduxKit-Package" -destination "platform=iOS Simulator,name=iPhone 16,OS=18.6" -only-testing:MockeyReduxUITests -skipPackagePluginValidation
-xcodebuild test -scheme "MockeyReduxKit-Package" -destination "platform=iOS Simulator,name=iPhone 17,OS=27.0" -only-testing:MockeyReduxUITests -skipPackagePluginValidation
+xcodebuild test -scheme "MockeyReduxKit-Package" -destination "platform=iOS Simulator,name=iPhone 16,OS=18.6" -only-testing:DeviceMockeyTests -skipPackagePluginValidation
+xcodebuild test -scheme "MockeyReduxKit-Package" -destination "platform=iOS Simulator,name=iPhone 17,OS=27.0" -only-testing:DeviceMockeyTests -skipPackagePluginValidation
 ```
 
 The first test command runs on iOS 18, the oldest version that the package supports and one without Liquid Glass. The second one runs on an iOS with Liquid Glass. Each names a simulator that must be installed on the Mac: `xcrun simctl list devices available` lists the ones that are, and another simulator with the same version of iOS works as well. The option `-skipPackagePluginValidation` lets the build run the SwiftLint plugin without the validation at which `xcodebuild` stops otherwise.

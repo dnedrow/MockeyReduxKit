@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** The library product and the module of the screens are named `DeviceMockey`, where they were named `MockeyReduxUI`. An app names the product `DeviceMockey` in its dependencies, and it writes `import DeviceMockey` where it wrote `import MockeyReduxUI`. An app that imports `MockeyReduxKit` needs no change. Xcode derives the scheme `DeviceMockey` in the place of `MockeyReduxUI`.
+
 ## [1.0.0-alpha.4] - 2026-12-01
 
 This pre-release adds SwiftUI screens that an app can show. `MockeyView` lists the services, the plans, and the picks of a definition store, and a person chooses on it how each service answers. The package now requires iOS 18 or later, so an app with an earlier deployment target cannot use this release, and every other app needs no change.

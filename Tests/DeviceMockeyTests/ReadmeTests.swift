@@ -1,13 +1,13 @@
 #if os(iOS)
+import DeviceMockey
 import MockeyReduxLib
-import MockeyReduxUI
 import SwiftUI
 import Testing
 
 /// The code of the section "Showing the screens" of `README.md`, so that it compiles. When one of the two
 /// changes, the other has to follow.
 ///
-/// The file imports `MockeyReduxUI` as an app does and not as testable, so the code uses the public API of
+/// The file imports `DeviceMockey` as an app does and not as testable, so the code uses the public API of
 /// the module only. No test draws a view: a test creates what the README creates.
 @MainActor
 struct ReadmeTests {

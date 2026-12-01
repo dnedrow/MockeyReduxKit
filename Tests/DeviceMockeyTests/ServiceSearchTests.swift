@@ -1,6 +1,6 @@
 #if os(iOS)
+@testable import DeviceMockey
 import MockeyReduxLib
-@testable import MockeyReduxUI
 import Testing
 
 /// The search of the Services screen, for the requirement "Searching the services" of the specification

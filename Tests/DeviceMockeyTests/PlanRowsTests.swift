@@ -1,6 +1,6 @@
 #if os(iOS)
+@testable import DeviceMockey
 import MockeyReduxLib
-@testable import MockeyReduxUI
 import Testing
 
 /// The rows of the Plans screen, for the requirements "The Plans screen lists the plans", "The items of a

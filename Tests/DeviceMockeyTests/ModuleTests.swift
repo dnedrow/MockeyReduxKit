@@ -1,5 +1,5 @@
 #if os(iOS)
-@testable import MockeyReduxUI
+@testable import DeviceMockey
 import Testing
 
 /// The first test of the screens: the module can be imported as testable. The sources of the module and of

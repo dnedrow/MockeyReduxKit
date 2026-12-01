@@ -1,5 +1,5 @@
 #if os(iOS)
-@testable import MockeyReduxUI
+@testable import DeviceMockey
 import Testing
 
 /// The editor of a delay, for the requirement "Picking a delay" of the specification `service-screens`.
