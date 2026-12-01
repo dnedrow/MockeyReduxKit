@@ -51,11 +51,13 @@ extension Style {
             redirectStatus: .blue,
             clientErrorStatus: .orange,
             serverErrorStatus: .red,
-            otherStatus: .gray
+            otherStatus: .gray,
+            unavailableOpacity: 0.4
         ),
         text: TextStyles(
             name: TextStyle(font: .body, color: .primary),
             detail: TextStyle(font: .subheadline, color: .secondary),
+            value: TextStyle(font: .body, color: .secondary),
             number: TextStyle(font: .subheadline.monospacedDigit(), color: .secondary),
             urlPattern: TextStyle(font: .footnote.monospaced(), color: .secondary),
             note: TextStyle(font: .footnote, color: .secondary),
@@ -75,7 +77,8 @@ extension Style {
             incompleteOutcome: "exclamationmark.triangle.fill",
             servicesFlow: "server.rack",
             plansFlow: "list.bullet.clipboard",
-            picksFlow: "pin"
+            picksFlow: "pin",
+            scenarios: "list.bullet"
         )
     )
 }
@@ -136,6 +139,10 @@ extension Style {
         /// The color of every other status code.
         var otherStatus: Color
 
+        /// How opaque content is that the person cannot use, from 0 to 1. A row whose identifier an earlier
+        /// definition has is dimmed with it, as the system dims a control that is disabled.
+        var unavailableOpacity: Double
+
         /// Returns the color of a response mode.
         func responseMode(_ mode: ResponseMode) -> Color {
             switch mode {
@@ -177,6 +184,9 @@ extension Style {
 
         /// A detail of a row, such as the name of a default scenario.
         var detail: TextStyle
+
+        /// The value of a setting beside its label, such as the name of the default scenario.
+        var value: TextStyle
 
         /// A number, such as a delay or a status code.
         var number: TextStyle
@@ -255,11 +265,14 @@ extension Style {
         /// The symbol of the Picks flow: of its tab, and of the screen that says that nothing is picked.
         var picksFlow: String
 
+        /// The symbol of the screen that says that a service has no scenario.
+        var scenarios: String
+
         /// Every name of a symbol that the style holds.
         var all: [String] {
             [
                 proxyMode, staticMode, dynamicMode, picked, defaultScenario, defaultPlan, errorScenario,
-                completeOutcome, incompleteOutcome, servicesFlow, plansFlow, picksFlow
+                completeOutcome, incompleteOutcome, servicesFlow, plansFlow, picksFlow, scenarios
             ]
         }
 

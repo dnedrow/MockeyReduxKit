@@ -157,6 +157,11 @@ extension Texts {
         "\(number(value)) \(millisecondsUnit)"
     }
 
+    /// Returns the label of the stepper of a delay, such as `Steps of 100 ms`.
+    static func steps(of milliseconds: Int) -> String {
+        "Steps of \(Texts.milliseconds(milliseconds))"
+    }
+
     /// A setting of a service that can be picked, for the sentences about a pick.
     enum Setting {
         case responseMode

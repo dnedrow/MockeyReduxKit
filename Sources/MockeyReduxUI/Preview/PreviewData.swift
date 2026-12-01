@@ -28,6 +28,10 @@ enum PreviewData {
     /// The identifier of the service `Orders`, which has no scenario.
     static let ordersID: ServiceID = identifier("svc-orders")
 
+    /// The identifier of the service with a long name, which has a name, a mock URL pattern, and the three
+    /// settings, and nothing else.
+    static let loyaltyID: ServiceID = identifier("svc-loyalty")
+
     /// The identifier of the plan `Gold path`, which is the default plan. Everything of it can be applied.
     static let goldPathID: PlanID = identifier("plan-gold")
 
@@ -157,7 +161,7 @@ enum PreviewData {
 
     /// A service whose name has 60 characters.
     private static let loyalty = Service(
-        id: identifier("svc-loyalty"),
+        id: loyaltyID,
         name: "Customer loyalty and rewards program enrollment status check",
         mockURL: "loyalty/{customer}/enrollment/status",
         responseMode: .static,

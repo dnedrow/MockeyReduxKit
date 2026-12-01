@@ -71,10 +71,10 @@ struct DelayEditorTests {
         editor.text = "70000"
 
         #expect(editor.draft == 60_000)
-        #expect(editor.text == "60000")
 
         await editor.settle()
 
+        #expect(editor.text == "60000")
         #expect(recorder.picks == [60_000])
     }
 
@@ -254,14 +254,116 @@ struct DelayEditorTests {
         #expect(recorder.picks == [500])
     }
 
-    @Test(arguments: [("1a2", 12, "12"), ("007", 7, "7"), (" 40 ", 40, "40"), ("99999999999999999999999", 60_000, "60000")])
-    func onlyTheDigitsOfATypedTextCount(typed: String, draft: Int, text: String) {
+    @Test(arguments: [
+        ("1a2", 12, "12"),
+        ("007", 7, "7"),
+        (" 40 ", 40, "40"),
+        ("99999999999999999999999", 60_000, "60000"),
+        ("60000", 60_000, "60000"),
+        ("60001", 60_000, "60000"),
+        ("٥٠٠", 500, "500"),
+        ("５０ ms", 50, "50")
+    ])
+    func onlyTheDigitsOfATypedTextCount(typed: String, draft: Int, text: String) async {
         let editor = editor(delay: 250)
 
         editor.text = typed
 
         #expect(editor.draft == draft)
+
+        await editor.settle()
+
         #expect(editor.text == text)
+        #expect(recorder.picks == [draft])
+    }
+
+    /// A field reports its text to the editor while the person types. The editor leaves that text as it is,
+    /// because SwiftUI does not draw a field again whose corrected text is the text of the state before.
+    @Test func theFieldKeepsWhatThePersonTypedUntilThePauseIsOver() async {
+        let editor = editor(delay: 250)
+
+        editor.text = "7250"
+        editor.text = "70250"
+        editor.text = "700250"
+
+        #expect(editor.text == "700250")
+        #expect(editor.draft == 60_000)
+        #expect(editor.prompt == "60000")
+
+        await editor.settle()
+
+        #expect(editor.text == "60000")
+        #expect(recorder.picks == [60_000])
+    }
+
+    @Test func theFieldIsEmptyAndItsPromptShowsTheDraftWhenThePersonBeginsToType() async {
+        let editor = editor(delay: 250)
+
+        editor.beginTyping()
+
+        #expect(editor.text.isEmpty)
+        #expect(editor.prompt == "250")
+        #expect(editor.draft == 250)
+
+        editor.text = "500"
+        await editor.settle()
+
+        #expect(editor.text == "500")
+        #expect(recorder.picks == [500])
+    }
+
+    @Test func aFieldThatThePersonLeavesWithoutTypingShowsTheDelayAgainAndPicksNothing() async {
+        let editor = editor(delay: 250)
+
+        editor.beginTyping()
+        editor.endTyping()
+        await editor.settle()
+
+        #expect(editor.text == "250")
+        #expect(recorder.picks.isEmpty)
+    }
+
+    @Test func aDraftThatWaitsIsStillPickedWhenThePersonBeginsToType() async {
+        let editor = editor(delay: 250)
+        editor.stepUp()
+
+        editor.beginTyping()
+
+        #expect(editor.prompt == "350")
+
+        await editor.settle()
+
+        #expect(editor.text.isEmpty)
+        #expect(recorder.picks == [350])
+    }
+
+    @Test func aStepShowsTheDraftInAFieldThatIsEmpty() {
+        let editor = editor(delay: 250)
+        editor.beginTyping()
+
+        editor.stepUp()
+
+        #expect(editor.text == "350")
+    }
+
+    @Test func theFieldShowsTheDraftWhenThePersonLeavesIt() {
+        let editor = editor(delay: 250, pause: .seconds(60))
+        editor.text = "007"
+
+        editor.endTyping()
+
+        #expect(editor.text == "7")
+        #expect(editor.draft == 7)
+    }
+
+    @Test func theFieldShowsTheDraftWhenTheScreenGoesAway() async {
+        let editor = editor(delay: 250, pause: .seconds(60))
+        editor.text = "70000"
+
+        await editor.pickWaitingDraft()
+
+        #expect(editor.text == "60000")
+        #expect(recorder.picks == [60_000])
     }
 
     @Test func aFieldThatThePersonClearedPicksNothingAndShowsTheDelayAgainWhenThePersonLeavesIt() async {
@@ -272,14 +374,33 @@ struct DelayEditorTests {
 
         #expect(editor.text.isEmpty)
         #expect(editor.draft == 250)
+        #expect(editor.prompt == "250")
 
         await editor.settle()
 
         #expect(recorder.picks.isEmpty)
+        #expect(editor.text.isEmpty)
 
         editor.endTyping()
 
         #expect(editor.text == "250")
+    }
+
+    @Test(arguments: ["ms", " ", "½", "万"])
+    func aTextWithoutADigitStatesNoDelayAndLeavesTheFieldAfterThePause(typed: String) async {
+        let editor = editor(delay: 250)
+        editor.text = "5"
+
+        editor.text = typed
+
+        #expect(editor.text == typed)
+        #expect(editor.draft == 250)
+
+        await editor.settle()
+
+        #expect(recorder.picks.isEmpty)
+        #expect(editor.text.isEmpty)
+        #expect(editor.prompt == "250")
     }
 
     @Test func leavingAFieldThatHoldsADelayChangesNothing() {

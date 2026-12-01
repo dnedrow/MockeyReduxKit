@@ -13,6 +13,26 @@ extension View {
     }
 }
 
+extension View {
+    /// Dims content while the person cannot use it, such as the row of a scenario that cannot be chosen.
+    ///
+    /// The texts of a row have the colors of their roles, so the system does not dim them by itself when the
+    /// button of the row is disabled.
+    func dimmedWhenUnavailable() -> some View {
+        modifier(UnavailableModifier())
+    }
+}
+
+private struct UnavailableModifier: ViewModifier {
+    @Environment(\.style) private var style
+    @Environment(\.isEnabled) private var isEnabled
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(isEnabled ? 1 : style.colors.unavailableOpacity)
+    }
+}
+
 private struct TextRoleModifier: ViewModifier {
     @Environment(\.style) private var style
     let role: KeyPath<Style.TextStyles, Style.TextStyle>
@@ -22,6 +42,21 @@ private struct TextRoleModifier: ViewModifier {
         content
             .font(textStyle.font)
             .foregroundStyle(textStyle.color)
+    }
+}
+
+/// Lays a label out as its symbol and its title side by side, with the spacing of the style between them.
+///
+/// A list gives the symbol of a label a column of its own, which is right for a row that is a label and too
+/// wide for a detail inside a row. This style keeps the two together wherever the label stands.
+private struct InlineLabelStyle: LabelStyle {
+    @Environment(\.style) private var style
+
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: style.spacing.marks) {
+            configuration.icon
+            configuration.title
+        }
     }
 }
 
@@ -44,8 +79,246 @@ struct ResponseModeLabel: View {
             Image(systemName: style.symbols.responseMode(mode))
                 .accessibilityHidden(true)
         }
+        .labelStyle(InlineLabelStyle())
         .font(style.text.detail.font)
         .foregroundStyle(style.colors.responseMode(mode))
+    }
+}
+
+/// The name of the default scenario of a service, with the symbol of the default scenario before it.
+///
+/// The symbol only decorates here: a screen that shows the label says in words that the name is that of the
+/// default scenario, or it reads the row as one sentence.
+struct DefaultScenarioLabel: View {
+    @Environment(\.style) private var style
+    private let name: String
+
+    init(_ name: String) {
+        self.name = name
+    }
+
+    var body: some View {
+        Label {
+            Text(name)
+        } icon: {
+            Image(systemName: style.symbols.defaultScenario)
+                .accessibilityHidden(true)
+        }
+        .labelStyle(InlineLabelStyle())
+        .textRole(\.detail)
+    }
+}
+
+/// A delay in milliseconds, with its unit.
+struct DelayText: View {
+    private let milliseconds: Int
+
+    init(milliseconds: Int) {
+        self.milliseconds = milliseconds
+    }
+
+    var body: some View {
+        Text(Texts.milliseconds(milliseconds))
+            .textRole(\.number)
+    }
+}
+
+/// The status code of a scenario, in the color of its range. The number itself says what the color says.
+struct StatusCodeText: View {
+    @Environment(\.style) private var style
+    private let code: Int
+
+    init(_ code: Int) {
+        self.code = code
+    }
+
+    var body: some View {
+        Text(Texts.statusCode(code))
+            .font(style.text.number.font)
+            .foregroundStyle(style.colors.statusCode(code))
+    }
+}
+
+/// The name of a setting of a service, with the mark of a pick when the setting is picked: side by side, or
+/// the mark below the name at the accessibility text sizes. Assistive technologies read the two as one
+/// element.
+struct SettingLabel: View {
+    @Environment(\.style) private var style
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private let title: String
+    private let isPicked: Bool
+
+    init(_ title: String, isPicked: Bool) {
+        self.title = title
+        self.isPicked = isPicked
+    }
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: style.spacing.lines))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: style.spacing.marks))
+        layout {
+            Text(title)
+            if isPicked {
+                Mark(.picked)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The lines of a row, one above the other.
+struct RowLines<Content: View>: View {
+    @Environment(\.style) private var style
+    private let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: style.spacing.lines) {
+            content
+        }
+    }
+}
+
+/// Details of a row that stand side by side, or one above the other where they do not fit side by side, as
+/// at a large text size.
+struct DetailLine<Content: View>: View {
+    @Environment(\.style) private var style
+    private let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: style.spacing.items) {
+                content
+            }
+            VStack(alignment: .leading, spacing: style.spacing.lines) {
+                content
+            }
+        }
+    }
+}
+
+/// A value with its unit after it, such as the field of a delay with `ms`.
+struct ValueWithUnit<Value: View>: View {
+    @Environment(\.style) private var style
+    private let unit: String
+    private let value: Value
+
+    init(unit: String, @ViewBuilder value: () -> Value) {
+        self.unit = unit
+        self.value = value()
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: style.spacing.marks) {
+            value
+            Text(unit)
+                .textRole(\.detail)
+        }
+    }
+}
+
+/// A label and its value: side by side with the value at the trailing edge, or one above the other where
+/// the two do not fit side by side, as at a large text size or with a long value.
+struct LabeledValue<Label: View, Value: View>: View {
+    @Environment(\.style) private var style
+    private let alignment: VerticalAlignment
+    private let label: Label
+    private let value: Value
+
+    /// Creates a label with its value.
+    ///
+    /// - Parameters:
+    ///   - alignment: How the two are aligned where they stand side by side. Texts share a baseline, which is
+    ///     the default. A control, such as a stepper, is centered on its label.
+    ///   - value: The value.
+    ///   - label: The label.
+    init(
+        alignment: VerticalAlignment = .firstTextBaseline,
+        @ViewBuilder value: () -> Value,
+        @ViewBuilder label: () -> Label
+    ) {
+        self.alignment = alignment
+        self.label = label()
+        self.value = value()
+    }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: alignment, spacing: style.spacing.items) {
+                label
+                Spacer(minLength: 0)
+                value
+            }
+            VStack(alignment: .leading, spacing: style.spacing.lines) {
+                label
+                value
+            }
+        }
+    }
+}
+
+/// A label and a text as its value, which assistive technologies read as one element.
+struct LabeledText: View {
+    private let label: String
+    private let value: String
+    private let role: KeyPath<Style.TextStyles, Style.TextStyle>
+
+    /// Creates a label with a text as its value.
+    ///
+    /// - Parameters:
+    ///   - label: The label.
+    ///   - value: The value.
+    ///   - role: The text role of the value.
+    init(_ label: String, value: String, role: KeyPath<Style.TextStyles, Style.TextStyle> = \.value) {
+        self.label = label
+        self.value = value
+        self.role = role
+    }
+
+    var body: some View {
+        LabeledValue {
+            Text(value)
+                .textRole(role)
+        } label: {
+            Text(label)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A name and the marks that belong to it: side by side with the marks at the trailing edge, or the marks
+/// below the name at the accessibility text sizes, where the name needs the whole width.
+struct MarkedName<Marks: View>: View {
+    @Environment(\.style) private var style
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private let name: String
+    private let marks: Marks
+
+    init(_ name: String, @ViewBuilder marks: () -> Marks) {
+        self.name = name
+        self.marks = marks()
+    }
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: style.spacing.lines))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: style.spacing.items))
+        layout {
+            Text(name)
+                .textRole(\.name)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: style.spacing.marks) {
+                marks
+            }
+        }
     }
 }
 
@@ -179,6 +452,7 @@ struct OutcomeView: View {
                     .foregroundStyle(isComplete ? style.colors.completeOutcome : style.colors.incompleteOutcome)
                     .accessibilityHidden(true)
             }
+            .labelStyle(InlineLabelStyle())
             Text(detail)
                 .textRole(\.detail)
         }
@@ -211,17 +485,25 @@ struct RolesPreview: View {
                 Note(sharedIdentifierOf: .service)
             }
             Section {
-                LabeledContent(Texts.pickedMark) {
+                LabeledValue {
                     Mark(.picked)
+                } label: {
+                    Text(Texts.pickedMark)
                 }
-                LabeledContent(Texts.defaultScenarioMark) {
+                LabeledValue {
                     Mark(.defaultScenario)
+                } label: {
+                    Text(Texts.defaultScenarioMark)
                 }
-                LabeledContent(Texts.errorScenarioMark) {
+                LabeledValue {
                     Mark(.errorScenario)
+                } label: {
+                    Text(Texts.errorScenarioMark)
                 }
-                LabeledContent(Texts.defaultPlanMark) {
+                LabeledValue {
                     Mark(.defaultPlan)
+                } label: {
+                    Text(Texts.defaultPlanMark)
                 }
             }
             Section {

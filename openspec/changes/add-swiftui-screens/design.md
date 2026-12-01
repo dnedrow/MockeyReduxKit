@@ -289,7 +289,7 @@ The store picks for the first of several definitions with one identifier. A row 
 
 The screen is a `List` of the rows of the services with `searchable`. A function without state decides whether a row matches a search text: it trims the text, and it looks for it in the name, the mock URL pattern, the real URLs, and the tags, without regard to letter case. The screen filters when the text changes and when the model reads the store, and not in its `body`.
 
-A row is a `NavigationLink` with the route of the Service settings screen. `ContentUnavailableView` says that there are no services, and its variant for a search says that nothing matches.
+A row is a `NavigationLink` with the route of the Service settings screen. Assistive technologies read a row as one element, with one sentence that `Texts.swift` builds from the name, the mode, the default scenario, the delay, and the mark of the row. `ContentUnavailableView` says that there are no services, and its variant for a search says that nothing matches.
 
 ### Service settings is a form whose settings are picked as they change
 
@@ -297,7 +297,11 @@ The screen is a `Form` with the service at its top, then the response mode with 
 
 - **Response mode**: A `Picker` in the menu style. Its binding reads the mode from the reading of the model and picks on a change, so the screen holds no copy of the mode.
 - **Default scenario**: A `NavigationLink` with the route of the Scenarios screen, which shows the name of the default scenario. A service without scenarios gets a text in its place.
-- **Delay**: A `TextField` with a number pad and a `Stepper` with steps of 100 ms, both on one draft. The draft belongs to a small observable editor that the screen keeps as state, so that the tests can drive it without a view and with a short pause. The draft takes the delay of the service when the screen appears and whenever that delay changes in a reading. A change by the person is brought into the range from 0 to 60,000. The editor picks the delay when the draft has been the same for 400 ms and differs from the delay of the service: each change cancels the task that waits and starts a new one. A draft that still waits is picked when the screen goes away. A pick that fails puts the draft back to the delay of the service. The field shows the digits of the draft. A field that the person cleared states no delay: nothing is picked for it, and it shows the delay again when the person leaves it.
+- **Delay**: A `TextField` with a number pad and a `Stepper` with steps of 100 ms, both on one draft. The draft belongs to a small observable editor that the screen keeps as state, so that the tests can drive it without a view and with a short pause. The draft takes the delay of the service when the screen appears and whenever that delay changes in a reading. A change by the person is brought into the range from 0 to 60,000. The editor picks the delay when the draft has been the same for 400 ms and differs from the delay of the service: each change cancels the task that waits and starts a new one. A draft that still waits is picked when the screen goes away. A pick that fails puts the draft back to the delay of the service.
+
+The field of the delay is empty when the person begins to type, and its prompt shows the draft. A tap puts the cursor before or behind the digits of a field, depending on where it lands, and digits that are typed before the old ones state another delay than the person means. An empty field has no old digits. While the person types, the field shows what they typed, also a delay above the range. When the pause is over, the field shows the draft. The editor does not correct the text while the field reports it, because SwiftUI does not draw a field again whose corrected text is the text that the field had before. The digits of every script count. A text without a digit states no delay: nothing is picked for it, and the field shows the delay again when the person leaves it. A number pad has no key that ends the typing, so the navigation bar has a Done button while the field has the focus, and scrolling the form puts the keyboard away.
+
+Each setting is a row with a label and a value, which the style lays out. The menu and the stepper state their labels to assistive technologies themselves. Their own labels are therefore not shown, and the label that is shown is hidden from assistive technologies. The form has the identity of its service, so the state of one service is never shown for another.
 
 *Alternatives:* A segmented control shows the three modes at once and has the most visible glass. Its labels do not follow the text size of the person, against decision 7 of the owner. An inline picker shows the modes as rows, which are content and no control. A slider cannot set 250 ms with any precision. A pick for each step of the stepper would write the record once for each step.
 
@@ -307,7 +311,7 @@ The screens compare the picks with the reading of the definitions. A setting is 
 
 ### The Scenarios screen is a list of buttons
 
-Each row is a `Button` whose label shows the scenario and its marks. Choosing a row picks the scenario as the default scenario, and the screen stays. A row is disabled when an earlier scenario has its identifier. A note above the list says when the default scenario answers, for a service that is not handled in static mode.
+Each row is a `Button` whose label shows the scenario and its marks. Choosing a row picks the scenario as the default scenario, and the screen stays. A row is disabled when an earlier scenario has its identifier. The style dims such a row, because the system does not dim texts that have the colors of their roles. The header of the list names the service. A note above the list says when the default scenario answers, for a service that is not handled in static mode. `ContentUnavailableView` says that a service has no scenario.
 
 *Alternatives:* Going back after a choice, as a picker of the system does, hides the result of the pick. A screen that puts the service into static mode with the pick would pick a second setting that the person did not choose.
 
@@ -343,7 +347,7 @@ extension EnvironmentValues {
 }
 ```
 
-`Style.swift` is the one place. It holds every value of the look, the environment entry, and the two things that ask for Liquid Glass. `StyleRoles.swift` beside it holds the small views and modifiers that give a role to a component: the text of a role, the mark of a pick, the label of a response mode, the tags, and the outcome of a plan. They read the style from the environment and state no value. A screen names roles only, so the requirement "The look is defined in one place" can be checked with a search.
+`Style.swift` is the one place. It holds every value of the look, the environment entry, and the two things that ask for Liquid Glass. `StyleRoles.swift` beside it holds the small views and modifiers that give a role to a component: the text of a role, the mark of a pick, the label of a response mode, the tags, the outcome of a plan, and the layouts of a row, such as a label with its value and a name with its marks. They read the style from the environment and state no value. A screen names roles only, so the requirement "The look is defined in one place" can be checked with a search.
 
 The style is internal, and `MockeyView` sets its tint on the tab view, so the accent color of the app has no say. The default of the environment entry is one constant, so reading it never creates a value. A preview or a test can put another style into the environment, and that is the way to explore the style later.
 
@@ -360,6 +364,8 @@ The first values use the colors of the system, which follow the appearance and t
 | Default plan | Symbol `star.fill` |
 | Error scenario | `red`, symbol `exclamationmark.triangle` |
 | Button that destroys something | `red` |
+| Content that the person cannot use | 40 % of its opacity |
+| Screen that says that a service has no scenario | Symbol `list.bullet` |
 | Everything of a plan was applied | `green`, symbol `checkmark.circle.fill` |
 | A plan with skipped items or unresolved scenario names | `orange`, symbol `exclamationmark.triangle.fill` |
 | Status code of a scenario | `green` from 200, `blue` from 300, `orange` from 400, `red` from 500, `gray` otherwise |
@@ -369,6 +375,7 @@ The first values use the colors of the system, which follow the appearance and t
 |---|---|
 | Name of a service, a scenario, or a plan | `body` |
 | Detail of a row | `subheadline`, in the secondary color |
+| Value of a setting beside its label | `body`, in the secondary color |
 | Number, such as a delay or a status code | `subheadline` with monospaced digits |
 | URL pattern | `footnote`, monospaced |
 | Note and explanation | `footnote`, in the secondary color |
@@ -409,7 +416,7 @@ When the screens get more languages, the constants become `LocalizedStringResour
 
 ### Dynamic Type and the iPad come from the standard components
 
-Every text role is a text style, so every text follows the text size. A name has no line limit. A row stacks its lines, and a label with a value uses `LabeledContent` or `ViewThatFits`, so what does not fit side by side stands one above the other. A size that belongs to a text, such as the width of a symbol, is a `@ScaledMetric`. No screen has a fixed height, and none asks for a size class or for the kind of device. On an iPad, the tab bar is where iPadOS puts it, and the stacks and the lists fill the window that the view is given.
+Every text role is a text style, so every text follows the text size. A name has no line limit. A row stacks its lines. Role views of the style lay out a label with its value and the details of a row with `ViewThatFits`, so what does not fit side by side stands one above the other. They do not use `LabeledContent`, which does not stack at the accessibility text sizes on iOS 18. At those sizes, the marks of a name stand below the name, which needs the whole width then. A label inside a row has a label style of the style, because a list gives the symbol of a label a column of its own. A size that belongs to a text, such as the width of a symbol, is a `@ScaledMetric`. No screen has a fixed height, and none asks for a size class or for the kind of device. On an iPad, the tab bar is where iPadOS puts it, and the stacks and the lists fill the window that the view is given.
 
 ### Previews use data that the module builds
 

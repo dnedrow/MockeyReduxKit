@@ -10,6 +10,14 @@ import Observation
 /// person reaches in several steps is picked once. The editor picks nothing for the delay that the service
 /// has already.
 ///
+/// The field is empty when the person begins to type, and its prompt shows the draft. So the person types a
+/// new delay, and never digits before or behind the ones of the delay that the field showed. While the person
+/// types, the field shows what they typed, also where that is not the draft: a delay above the range, or a
+/// text with other characters than digits. When the pause is over, the editor puts the draft into the field,
+/// and it empties a field whose text has no digit. It never replaces the text of the field while the field
+/// reports that text, because SwiftUI does not draw a field again whose corrected text is the text that the
+/// editor held before.
+///
 /// The editor is no view, so that tests can drive it with a short pause.
 @MainActor @Observable
 final class DelayEditor {
@@ -22,8 +30,8 @@ final class DelayEditor {
     /// The delay in milliseconds that the screen shows, and that is picked after the pause.
     private(set) var draft: Int
 
-    /// The digits of the field, which are empty while the person has cleared the field.
-    private(set) var digits: String
+    /// The text of the field: the draft, or what the person typed since the last pause.
+    private(set) var fieldText: String
 
     @ObservationIgnored private var serviceDelay: Int
     @ObservationIgnored private let pause: Duration
@@ -44,7 +52,7 @@ final class DelayEditor {
     ///   - pick: Picks a delay in milliseconds for the service, and returns whether the pick was made.
     init(delay: Int, pause: Duration = .milliseconds(400), pick: @escaping @MainActor (Int) async -> Bool) {
         draft = delay
-        digits = String(delay)
+        fieldText = String(delay)
         serviceDelay = delay
         self.pause = pause
         self.pick = pick
@@ -52,8 +60,13 @@ final class DelayEditor {
 
     /// The text of the field. Setting it is a change by the person.
     var text: String {
-        get { digits }
+        get { fieldText }
         set { type(newValue) }
+    }
+
+    /// What the field shows while it is empty: the draft, which is the delay of the service then.
+    var prompt: String {
+        String(draft)
     }
 
     /// Whether a step up changes the draft.
@@ -74,27 +87,35 @@ final class DelayEditor {
 
     /// Takes the text that the person typed into the field.
     ///
-    /// Everything but the digits is left out. A text without a digit is no delay: the draft goes back to the
-    /// delay of the service, and nothing is picked until the person types a digit or uses the stepper.
+    /// The draft is the delay that the digits of the text state, brought into the range. The digits of every
+    /// script count, and everything else is left out. A text without a digit states no delay: the draft goes
+    /// back to the delay of the service, so nothing is picked until the person types a digit or uses the
+    /// stepper.
+    ///
+    /// The field keeps the text as the person typed it until the pause is over.
     func type(_ text: String) {
-        let typed = text.filter { ("0"..."9").contains($0) }
-        guard typed.isEmpty == false else {
-            task?.cancel()
-            isWaiting = false
-            draft = serviceDelay
-            digits = ""
-            return
-        }
-        // Digits that are too many for an integer state a delay above the range.
-        edit(Int(typed) ?? Self.range.upperBound)
+        fieldText = text
+        let digits = text.compactMap(Self.digit)
+        draft = digits.isEmpty ? serviceDelay : Self.delay(of: digits)
+        wait()
     }
 
-    /// Shows the draft in the field again, when the person left a field that they had cleared. The screen
-    /// calls this when the field loses the focus, and when the screen appears.
-    func endTyping() {
-        if digits.isEmpty {
-            digits = String(draft)
+    /// Empties the field for a new delay. The draft stays as it is, and the prompt of the field shows it. The
+    /// screen calls this when the field gets the focus.
+    ///
+    /// A tap puts the cursor before or behind the digits of a field, depending on where it lands. Digits that
+    /// the person types before the old ones state another delay than the person means, so the field holds no
+    /// old digits while the person types.
+    func beginTyping() {
+        if fieldText.isEmpty == false {
+            fieldText = ""
         }
+    }
+
+    /// Shows the draft in the field, in the place of what the person typed. The screen calls this when the
+    /// field loses the focus, and when the screen appears.
+    func endTyping() {
+        showDraft()
     }
 
     /// Raises the draft by one step.
@@ -130,6 +151,7 @@ final class DelayEditor {
         }
         task?.cancel()
         isWaiting = false
+        showDraft()
         await pickDraft()
     }
 
@@ -145,7 +167,41 @@ final class DelayEditor {
 
     private func show(_ delay: Int) {
         draft = delay
-        digits = String(delay)
+        showDraft()
+    }
+
+    /// Puts the draft into the field, unless the field shows it already.
+    private func showDraft() {
+        let text = String(draft)
+        if fieldText != text {
+            fieldText = text
+        }
+    }
+
+    /// Puts into the field what counts of its text, when the pause is over: the draft, or nothing for a text
+    /// without a digit. A field that the person cleared stays empty, because they are about to type.
+    private func showTypedDelay() {
+        if fieldText.contains(where: { Self.digit($0) != nil }) {
+            showDraft()
+        } else if fieldText.isEmpty == false {
+            fieldText = ""
+        }
+    }
+
+    /// The value of a character that is a decimal digit of any script, such as `7` or `٧`.
+    private static func digit(_ character: Character) -> Int? {
+        guard character.unicodeScalars.count == 1, character.unicodeScalars.first?.properties.numericType == .decimal else {
+            return nil
+        }
+        return character.wholeNumberValue
+    }
+
+    /// The delay that the digits state. It is the upper bound of the range for every delay above the range,
+    /// however many digits there are.
+    private static func delay(of digits: [Int]) -> Int {
+        digits.reduce(0) { delay, digit in
+            min(delay * 10 + digit, range.upperBound)
+        }
     }
 
     /// Starts the pause anew. A task that still waits is canceled, and a pick that is under way finishes.
@@ -162,6 +218,7 @@ final class DelayEditor {
                 return
             }
             isWaiting = false
+            showTypedDelay()
             await pickDraft()
         }
     }

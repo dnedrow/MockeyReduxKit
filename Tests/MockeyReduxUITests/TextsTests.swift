@@ -23,6 +23,11 @@ struct TextsTests {
         #expect(Texts.statusCode(1_000) == "1000")
     }
 
+    @MainActor @Test func theLabelOfTheStepperOfADelayStatesTheStepOfTheEditor() {
+        #expect(Texts.steps(of: 100) == "Steps of 100 ms")
+        #expect(Texts.steps(of: DelayEditor.step) == "Steps of 100 ms")
+    }
+
     // The response modes
 
     @Test func eachResponseModeHasANameOfItsOwn() {
