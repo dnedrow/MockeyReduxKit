@@ -154,6 +154,21 @@ struct TextsTests {
         #expect(sentence == "Customers copy, proxy mode, an earlier service has this identifier")
     }
 
+    // What assistive technologies read for a mark
+
+    /// The scenario "Mark of the default scenario": a mark is a symbol without a text beside it, so it has a
+    /// text that says what it marks.
+    @Test func eachMarkHasATextOfItsOwnThatSaysWhatItMarks() {
+        let marks = [
+            Texts.pickedMark, Texts.hasPicksMark, Texts.defaultScenarioMark, Texts.errorScenarioMark,
+            Texts.defaultPlanMark
+        ]
+
+        #expect(Texts.defaultScenarioMark == "Default scenario")
+        #expect(Set(marks).count == marks.count)
+        #expect(marks.allSatisfy { $0.isEmpty == false })
+    }
+
     // Failures
 
     @Test func theAlertOfAFailureIsTitledWithWhatWasTried() {

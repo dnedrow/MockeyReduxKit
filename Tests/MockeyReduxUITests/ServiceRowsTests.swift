@@ -67,6 +67,24 @@ struct ServiceRowsTests {
         #expect(row.spokenText == "Customers, static mode, default scenario gold, delay 250 ms, has picks")
     }
 
+    /// The scenario "Name of a definition" of `screen-style`: a row states a name as the definitions state
+    /// it, whatever language the name is in.
+    @Test func theRowOfAServiceStatesItsNameAsTheDefinitionsStateIt() async throws {
+        let service = try Service(
+            id: customers,
+            name: "Kundenverzeichnis",
+            mockURL: "kunden/{id}",
+            scenarios: [Sample.scenario("Gold-Kunde")]
+        )
+        let rows = try await rowsOf([service])
+
+        let row = try #require(rows.services.first)
+        #expect(row.name == "Kundenverzeichnis")
+        #expect(row.defaultScenarioName == "Gold-Kunde")
+        #expect(row.spokenText.hasPrefix("Kundenverzeichnis, "))
+        #expect(rows.detail(of: customers)?.name == "Kundenverzeichnis")
+    }
+
     // A service with picks is marked
 
     /// The scenario "One service has a pick".

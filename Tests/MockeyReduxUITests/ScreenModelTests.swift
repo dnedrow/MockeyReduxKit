@@ -5,10 +5,11 @@ import Observation
 import os
 import Testing
 
-/// The model of the screens with a store, for the requirements "A view for a definition store", "When the
-/// screens read the store", and "A failure is shown, and the screens show what the store holds" of the
-/// specification `screen-navigation`, "Applying a plan", "Picking a plan", and "The outcome of a plan" of
-/// `plans-screen`, and "Taking all picks back" of `picks-screen`.
+/// The model of the screens with a store, for the requirements "A view for a definition store", "A screen
+/// whose service is gone", "When the screens read the store", and "A failure is shown, and the screens show
+/// what the store holds" of the specification `screen-navigation`, "Picking the default scenario" of
+/// `service-screens`, "Applying a plan", "Picking a plan", and "The outcome of a plan" of `plans-screen`, and
+/// "Taking all picks back" of `picks-screen`.
 ///
 /// Each test uses a store with in-memory storage, or with storage that refuses to save a record of picks.
 @MainActor
@@ -36,6 +37,17 @@ struct ScreenModelTests {
         #expect(model.hasRead)
         #expect(model.definitions.services.map(\.name) == ["Customers", "Orders"])
         #expect(model.rows.services.map(\.name) == ["Customers", "Orders"])
+    }
+
+    /// The scenario "Store without definitions": the model has read the store, and it has no row for any of
+    /// the three first screens, so each of them says what it is missing.
+    @Test func theModelHasNoRowAfterItReadAStoreWithoutDefinitions() async throws {
+        let model = try await Sample.model(for: DefinitionStore())
+
+        #expect(model.hasRead)
+        #expect(model.rows.services.isEmpty)
+        #expect(model.rows.plans.isEmpty)
+        #expect(model.rows.picks.isEmpty)
     }
 
     /// The scenario "Showing the view changes nothing".
@@ -120,6 +132,45 @@ struct ScreenModelTests {
         #expect(changed.withLock { $0 } == false)
     }
 
+    // A screen whose service is gone
+
+    /// The scenario "Service that an import changed": the model still holds the service, so the view leaves
+    /// its screen on the stack, and the screen shows the service as the import states it.
+    @Test func aServiceThatAnImportChangedIsStillHeldAndIsShownAsTheImportStatesIt() async throws {
+        let store = try Sample.store(Sample.definitions([Sample.customers(delay: 100)]))
+        let model = await Sample.model(for: store)
+        let router = Router()
+        router.show(.serviceSettings(customers), in: .services)
+        try await store.importDocument(Sample.document(Sample.definitions([Sample.customers(delay: 250)])))
+
+        await model.refresh()
+        router.prune(keeping: model.holds)
+
+        #expect(router.servicesPath == [.serviceSettings(customers)])
+        #expect(model.rows.detail(of: customers)?.delay.value == 250)
+    }
+
+    /// The scenario "Service that lost its scenarios" of `service-screens`: the model still holds the service,
+    /// so its Scenarios screen stays, and the service has no scenario to list.
+    @Test func aServiceThatLostItsScenariosIsStillHeldAndHasNoScenarioToList() async throws {
+        let store = try Sample.store(Sample.definitions([Sample.customers()]))
+        let model = await Sample.model(for: store)
+        let router = Router()
+        router.show(.serviceSettings(customers), in: .services)
+        router.show(.scenarios(customers), in: .services)
+        let withoutScenarios = try Sample.customers(defaultScenario: nil, scenarios: [])
+        try await store.importDocument(Sample.document(Sample.definitions([withoutScenarios])))
+
+        await model.refresh()
+        router.prune(keeping: model.holds)
+
+        #expect(router.servicesPath == [.serviceSettings(customers), .scenarios(customers)])
+        let detail = try #require(model.rows.detail(of: customers))
+        #expect(detail.hasScenarios == false)
+        #expect(detail.scenarios.isEmpty)
+        #expect(Texts.hasNoScenario(serviceName: detail.name) == "Customers has no scenario.")
+    }
+
     // The three picks
 
     @Test func aDelayAndADefaultScenarioArePickedForTheirService() async throws {
@@ -137,6 +188,35 @@ struct ScreenModelTests {
         #expect(model.picks.settings[customers]?.delayMillis == 500)
         #expect(model.picks.settings[customers]?.defaultScenarioID == gold)
         #expect(model.picks.settings[orders] == nil)
+    }
+
+    /// The scenario "The default scenario is chosen" of `service-screens`.
+    @Test func theDefaultScenarioCanBePickedAndIsThenMarkedAsPicked() async throws {
+        let silver = try Sample.scenarioID("silver")
+        let model = try await Sample.model(for: Sample.store(Sample.definitions([Sample.customers()])))
+
+        let picked = await model.pickDefaultScenario(silver, for: customers)
+
+        #expect(picked)
+        #expect(model.picks.settings[customers]?.defaultScenarioID == silver)
+        let scenarios = try #require(model.rows.detail(of: customers)).scenarios
+        #expect(scenarios.map(\.name) == ["silver", "gold"])
+        #expect(scenarios.map(\.isDefault) == [true, false])
+        #expect(scenarios.map(\.isPicked) == [true, false])
+    }
+
+    /// The scenario "Service in another mode" of `service-screens`.
+    @Test func aDefaultScenarioThatIsPickedLeavesTheResponseModeOfItsService() async throws {
+        let gold = try Sample.scenarioID("gold")
+        let model = try await Sample.model(for: Sample.store(Sample.definitions([Sample.customers(mode: .dynamic)])))
+
+        let picked = await model.pickDefaultScenario(gold, for: customers)
+
+        #expect(picked)
+        let detail = try #require(model.rows.detail(of: customers))
+        #expect(detail.scenarios.filter(\.isDefault).map(\.name) == ["gold"])
+        #expect(detail.handledMode == .dynamic)
+        #expect(model.picks.settings[customers]?.responseMode == nil)
     }
 
     // A failure is shown, and the screens show what the store holds
