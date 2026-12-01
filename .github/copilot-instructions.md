@@ -3,7 +3,7 @@
 ## Project shape
 
 - This repository is a Swift Package Manager library. There is no Xcode project or application target.
-- The library is for iOS only, and `Package.swift` declares iOS 15 as its platform. A Mac only builds the package and runs its tests.
+- The library is for iOS only, and `Package.swift` declares iOS 18 as its platform. A Mac only builds the package and runs its tests.
 - The package has three public library targets, which are also its library products. `MockeyReduxLib` under `Sources/MockeyReduxLib` is the engine. `MockeyReduxUI` under `Sources/MockeyReduxUI` depends on the engine and is meant for SwiftUI screens; it has no screens yet. `MockeyReduxKit` under `Sources/MockeyReduxKit` is the umbrella module, which re-exports the other two with `@_exported import` and has no code of its own. The package and its repository are named MockeyReduxKit as well.
 - `MockeyReduxLibTests` under `Tests/MockeyReduxLibTests` is a Swift Testing test target that depends on `MockeyReduxLib`.
 - The package uses Swift tools version 6.4 and enables the `ApproachableConcurrency` upcoming feature for every target.

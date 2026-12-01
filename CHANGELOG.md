@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** The package requires iOS 18 or later, where it required iOS 15. An app with an earlier deployment target can no longer use the package, and that holds for `MockeyReduxLib` alone as well. Such an app stays on 1.0.0-alpha.3.
+
 ## [1.0.0-alpha.3] - 2026-11-30
 
 This pre-release adds picks. A pick gives one service another default scenario, response mode, or delay, and the store remembers it, so it is still there when the app starts the next time. An app that supplies custom storage has to add two methods to it, and every other app needs no change.

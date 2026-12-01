@@ -8,7 +8,7 @@ The package is meant for debug and test builds of an app. "License" says why.
 
 ## Requirements
 
-- iOS 15 or later
+- iOS 18 or later
 - Swift tools 6.4
 
 The package has three library products, and each has the name of the module to import:
