@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.0-alpha.4] - 2026-12-01
+
+This pre-release adds SwiftUI screens that an app can show. `MockeyView` lists the services, the plans, and the picks of a definition store, and a person chooses on it how each service answers. The package now requires iOS 18 or later, so an app with an earlier deployment target cannot use this release, and every other app needs no change.
+
 ### Added
 
 - **Screens:** `MockeyView` of `MockeyReduxUI` shows the services, the plans, and the picks of a definition store in three tabs. On its screens, a person picks the response mode, the default scenario, and the delay of a service, applies or picks a plan, and takes all picks back. An app creates the view for its store and presents it, such as in a sheet. The screens are SwiftUI with the standard components of the system, their texts are English, and their controls have Liquid Glass on iOS 26 and later. `README.md` describes them under "Showing the screens".
@@ -76,7 +80,8 @@ As an alpha, the package does not yet intercept the requests of an app by itself
 - **Plans:** `applyPlan(_:)` and `applyPlan(named:)` of `DefinitionStore` apply a plan of the current definitions, which puts the services that the plan names into the state of the plan. A `PlanApplyReport` names what the plan could not apply, and a plan that does not exist is a `PlanNotFound` error.
 - **Default plan:** A store applies the default plan of its definitions at every launch and after every import. Nothing of a plan is saved, so a plan lasts until another plan changes its services, until a document is imported, or until the app ends.
 
-[Unreleased]: https://github.com/dnedrow/MockeyReduxKit/compare/v1.0.0-alpha.3...HEAD
+[Unreleased]: https://github.com/dnedrow/MockeyReduxKit/compare/v1.0.0-alpha.4...HEAD
+[1.0.0-alpha.4]: https://github.com/dnedrow/MockeyReduxKit/compare/v1.0.0-alpha.3...v1.0.0-alpha.4
 [1.0.0-alpha.3]: https://github.com/dnedrow/MockeyReduxKit/compare/v1.0.0-alpha.2...v1.0.0-alpha.3
 [1.0.0-alpha.2]: https://github.com/dnedrow/MockeyReduxKit/compare/v1.0.0-alpha.1...v1.0.0-alpha.2
 [1.0.0-alpha.1]: https://github.com/dnedrow/MockeyReduxKit/releases/tag/v1.0.0-alpha.1
