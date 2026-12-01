@@ -6,6 +6,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.0-alpha.3] - 2026-11-30
+
+This pre-release adds picks. A pick gives one service another default scenario, response mode, or delay, and the store remembers it, so it is still there when the app starts the next time. An app that supplies a storage of its own has to add two methods to that storage, and every other app needs no change.
+
+### Added
+
+- **Picks:** `pickDefaultScenario(_:for:)`, `pickResponseMode(_:for:)`, and `pickDelay(milliseconds:for:)` of `DefinitionStore` give one service another default scenario, response mode, or delay, and `pickPlan(_:)` and `pickPlan(named:)` pick the settings of a plan. A pick is remembered: with a storage that keeps a file, it counts again when the app starts the next time, after the default plan. A pick that names no service, or no scenario of its service, is a `ServiceNotFound` or a `ScenarioNotFound` error.
+- **Taking picks back:** `resetPicks()` takes all picks back, which is what a Reset action calls. It leaves what a plan gave to services. An import drops the picks as well.
+- **Picks and plans:** A plan that is applied with `applyPlan(_:)` or `applyPlan(named:)` is still not saved. It changes a picked setting until the app ends, and the pick counts again at the next launch.
+- **Record of picks:** `FileDefinitionStorage` keeps the picks in a second file beside the definitions document, and `pickRecordURL` states that file. The file of the document is never written for a pick. A record that cannot be read, or that was made for other definitions, gives a start without picks. Picks that an import dropped stay dropped: an import removes a record that was left behind for its document, such as after an import that was cut off, before it saves the definitions, and it fails when it cannot.
+
+### Changed
+
+- **Breaking:** `DefinitionStorage` has two more requirements, `loadPickRecord()` and `savePickRecord(_:)`, with which a storage keeps the record of picks. A storage that an app supplies does not compile until it has both. The record is bytes that the storage keeps and gives back as they are, and `nil` means to keep no record. A storage that keeps the bytes in a property needs no more than this:
+
+  ```swift
+  private var pickRecord: Data?
+
+  func loadPickRecord() -> Data? {
+      pickRecord
+  }
+
+  mutating func savePickRecord(_ record: Data?) {
+      pickRecord = record
+  }
+  ```
+
 ## [1.0.0-alpha.2] - 2026-11-30
 
 This pre-release splits the package into three library products. The engine has a module of its own, a module for the user interface is new, and `MockeyReduxKit` re-exports both, so an app that imports `MockeyReduxKit` needs no change.
@@ -39,6 +66,7 @@ As an alpha, the package does not yet intercept the requests of an app by itself
 - **Plans:** `applyPlan(_:)` and `applyPlan(named:)` of `DefinitionStore` apply a plan of the current definitions, which puts the services that the plan names into the state of the plan. A `PlanApplyReport` names what the plan could not apply, and a plan that does not exist is a `PlanNotFound` error.
 - **Default plan:** A store applies the default plan of its definitions at every launch and after every import. Nothing of a plan is saved, so a plan lasts until another plan changes its services, until a document is imported, or until the app ends.
 
-[Unreleased]: https://github.com/dnedrow/MockeyReduxKit/compare/v1.0.0-alpha.2...HEAD
+[Unreleased]: https://github.com/dnedrow/MockeyReduxKit/compare/v1.0.0-alpha.3...HEAD
+[1.0.0-alpha.3]: https://github.com/dnedrow/MockeyReduxKit/compare/v1.0.0-alpha.2...v1.0.0-alpha.3
 [1.0.0-alpha.2]: https://github.com/dnedrow/MockeyReduxKit/compare/v1.0.0-alpha.1...v1.0.0-alpha.2
 [1.0.0-alpha.1]: https://github.com/dnedrow/MockeyReduxKit/releases/tag/v1.0.0-alpha.1
