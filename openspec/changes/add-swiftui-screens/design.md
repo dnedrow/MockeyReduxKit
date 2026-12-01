@@ -211,13 +211,13 @@ final class ScreenModel {
 }
 ```
 
-`refresh()` reads the definitions and the picks in one step. An extension of `DefinitionStore` in `MockeyReduxUI` declares a function that is isolated to the actor and returns both, so the two belong together and the engine needs no API for it.
+`refresh()` reads the definitions and the picks in one step. An extension of `DefinitionStore` in `MockeyReduxUI` declares a function that is isolated to the actor and returns both, so the two belong together and the engine needs no API for it. Until its first reading, the model says that it has read nothing, so a screen states no empty state for a store that it has not read yet. A reading that states what the model shows already changes nothing, so no screen is drawn again for it.
 
 Every function that changes something calls the store, and it reads the store again afterwards, whether the call succeeded or failed. A failure sets `failure` to the explanation of the error, which every error of the engine has as its `localizedDescription`. The screens then show what the store holds, which is the requirement "A failure is shown, and the screens show what the store holds". The three functions that pick a setting return whether the pick was made.
 
 The model derives the rows of the lists once for each reading and not in a `body`: the rows of the services, of the scenarios of a service, of the plans, and of the picks. A row states what the screen shows and what the search looks at.
 
-`planOutcome` is the report of the plan that was applied or picked last on the Plans screen, with the identifier of the plan and with whether it was applied or picked.
+`planOutcome` is the report of the plan that was applied or picked last on the Plans screen, with the identifier of the plan and with whether it was applied or picked. The model drops the outcome when a reading no longer holds that plan as it was applied, so an outcome is never shown with another plan that an import gave the same identifier.
 
 The tests of the model use a `DefinitionStore` with in-memory storage, and custom storage that fails for the failures. The model has no protocol in front of the store.
 
@@ -297,7 +297,7 @@ The screen is a `Form` with the service at its top, then the response mode with 
 
 - **Response mode**: A `Picker` in the menu style. Its binding reads the mode from the reading of the model and picks on a change, so the screen holds no copy of the mode.
 - **Default scenario**: A `NavigationLink` with the route of the Scenarios screen, which shows the name of the default scenario. A service without scenarios gets a text in its place.
-- **Delay**: A `TextField` with a number pad and a `Stepper` with steps of 100 ms, both on one draft. The draft belongs to a small observable editor that the screen keeps as state, so that the tests can drive it without a view and with a short pause. The draft takes the delay of the service when the screen appears and whenever that delay changes in a reading. A change by the person is brought into the range from 0 to 60,000. The editor picks the delay when the draft has been the same for 400 ms and differs from the delay of the service: each change cancels the task that waits and starts a new one. A draft that still waits is picked when the screen goes away. A pick that fails puts the draft back to the delay of the service.
+- **Delay**: A `TextField` with a number pad and a `Stepper` with steps of 100 ms, both on one draft. The draft belongs to a small observable editor that the screen keeps as state, so that the tests can drive it without a view and with a short pause. The draft takes the delay of the service when the screen appears and whenever that delay changes in a reading. A change by the person is brought into the range from 0 to 60,000. The editor picks the delay when the draft has been the same for 400 ms and differs from the delay of the service: each change cancels the task that waits and starts a new one. A draft that still waits is picked when the screen goes away. A pick that fails puts the draft back to the delay of the service. The field shows the digits of the draft. A field that the person cleared states no delay: nothing is picked for it, and it shows the delay again when the person leaves it.
 
 *Alternatives:* A segmented control shows the three modes at once and has the most visible glass. Its labels do not follow the text size of the person, against decision 7 of the owner. An inline picker shows the modes as rows, which are content and no control. A slider cannot set 250 ms with any precision. A pick for each step of the stepper would write the record once for each step.
 
@@ -413,7 +413,7 @@ Every text role is a text style, so every text follows the text size. A name has
 
 ### Previews use data that the module builds
 
-`PreviewData.swift`, which is compiled for debug builds only, builds definitions in code with the public initializers of the engine: services in all three modes, a service without scenarios, a plan that is the default plan, and a plan with an item for a service that does not exist. `ScreenModel` has an internal initializer that takes a reading, which the previews and the tests use. Each screen has previews for its states, among them an empty one, one with picks, one in the dark appearance, and one at the largest text size.
+`PreviewData.swift`, which is compiled for debug builds only, builds definitions in code with the public initializers of the engine: services in all three modes, a service without scenarios, a plan that is the default plan, and a plan with an item for a service that does not exist. `ScreenModel` has an internal initializer that takes a reading, which the previews and the tests use. Picks can be read and not created outside the engine, so the preview data makes them with a store with in-memory storage, and a host view of the same file gives a screen a model that has read such a store. Each screen has previews for its states, among them an empty one, one with picks, one in the dark appearance, and one at the largest text size.
 
 ### A second test target tests what is no view
 
