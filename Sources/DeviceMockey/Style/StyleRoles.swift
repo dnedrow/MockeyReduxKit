@@ -1,5 +1,5 @@
 #if os(iOS)
-import MockeyReduxLib
+import DeviceMockeyLib
 import SwiftUI
 
 // The views and the modifiers of this file give a component its role. Each reads the style from the

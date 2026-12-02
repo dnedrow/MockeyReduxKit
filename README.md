@@ -14,10 +14,10 @@ The package is meant for debug and test builds of an app. "License" says why.
 The package has three library products, and each has the name of the module to import:
 
 - `MockeyReduxKit` re-exports the other two, so `import MockeyReduxKit` gives an app the engine and the user interface. A target of an app or of another package depends on it with `.product(name: "MockeyReduxKit", package: "MockeyReduxKit")`.
-- `MockeyReduxLib` is the engine, which the rest of this document describes. An app that shows no screens of the package can depend on it alone.
-- `DeviceMockey` has the SwiftUI screens that an app can show, which "Showing the screens" describes. It depends on `MockeyReduxLib`.
+- `DeviceMockeyLib` is the engine, which the rest of this document describes. An app that shows no screens of the package can depend on it alone.
+- `DeviceMockey` has the SwiftUI screens that an app can show, which "Showing the screens" describes. It depends on `DeviceMockeyLib`.
 
-The examples below import `MockeyReduxLib`, and the one of "Showing the screens" imports `DeviceMockey` as well. They work the same way with `import MockeyReduxKit`.
+The examples below import `DeviceMockeyLib`, and the one of "Showing the screens" imports `DeviceMockey` as well. They work the same way with `import MockeyReduxKit`.
 
 ## Importing a definitions document
 
@@ -30,8 +30,8 @@ curl -s -o definitions.json http://localhost:8081/api/v1/definitions/export
 A `DefinitionStore` holds the current definitions. An import puts the definitions of a document in the place of all definitions that the store held before:
 
 ```swift
+import DeviceMockeyLib
 import Foundation
-import MockeyReduxLib
 
 // The app chooses the file in which the definitions are kept.
 let storage = FileDefinitionStorage(fileURL: storageFile)
@@ -377,7 +377,7 @@ The service has no scenario with the identifier scn-gone.
 
 ```swift
 import DeviceMockey
-import MockeyReduxLib
+import DeviceMockeyLib
 import SwiftUI
 
 struct DebugMenu: View {

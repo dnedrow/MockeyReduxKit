@@ -1,5 +1,5 @@
 #if os(iOS)
-import MockeyReduxLib
+import DeviceMockeyLib
 import Observation
 
 /// Holds one reading of a definition store, which every screen shows, and makes the changes of the screens.

@@ -1,5 +1,5 @@
 #if os(iOS)
-import MockeyReduxLib
+import DeviceMockeyLib
 
 /// A screen that is pushed onto the navigation stack of a flow.
 ///

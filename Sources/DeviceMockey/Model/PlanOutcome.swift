@@ -1,5 +1,5 @@
 #if os(iOS)
-import MockeyReduxLib
+import DeviceMockeyLib
 
 /// What the plan did that was applied or picked last on the Plans screen: whether it was applied or picked,
 /// and the report of the engine.

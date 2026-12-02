@@ -1,5 +1,5 @@
 #if os(iOS)
-import MockeyReduxLib
+import DeviceMockeyLib
 
 // The rows of the lists of the screens, and what the screens show of one service. The model derives them
 // once for each reading of the store, so no screen derives anything in its `body`.

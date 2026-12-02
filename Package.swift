@@ -8,13 +8,13 @@
 let package = Package(
     name: "MockeyReduxKit",
     platforms: [.iOS(.v18)],
-    products: [.mockeyReduxKit, .mockeyReduxLib, .deviceMockey],
+    products: [.mockeyReduxKit, .deviceMockeyLib, .deviceMockey],
     dependencies: [.swiftLintPlugins],
     targets: [
         .mockeyReduxKit,
-        .mockeyReduxLib,
+        .deviceMockeyLib,
         .deviceMockey,
-        .Tests.mockeyReduxLib,
+        .Tests.deviceMockeyLib,
         .Tests.deviceMockey
     ]
 )
@@ -24,7 +24,7 @@ let package = Package(
 // Products define the executables and libraries a package produces, making them visible to other packages.
 private extension Product {
     static let mockeyReduxKit = library(name: .mockeyReduxKit, targets: [.mockeyReduxKit])
-    static let mockeyReduxLib = library(name: .mockeyReduxLib, targets: [.mockeyReduxLib])
+    static let deviceMockeyLib = library(name: .deviceMockeyLib, targets: [.deviceMockeyLib])
     static let deviceMockey = library(name: .deviceMockey, targets: [.deviceMockey])
 }
 
@@ -35,35 +35,35 @@ private extension Product {
 private extension Target {
     static let mockeyReduxKit = target(
         name: .mockeyReduxKit,
-        dependencies: [.mockeyReduxLib, .deviceMockey],
+        dependencies: [.deviceMockeyLib, .deviceMockey],
         swiftSettings: [.approachableConcurrency],
         plugins: [.swiftLint]
     )
 
-    static let mockeyReduxLib = target(
-        name: .mockeyReduxLib,
+    static let deviceMockeyLib = target(
+        name: .deviceMockeyLib,
         swiftSettings: [.approachableConcurrency],
         plugins: [.swiftLint]
     )
 
     static let deviceMockey = target(
         name: .deviceMockey,
-        dependencies: [.mockeyReduxLib],
+        dependencies: [.deviceMockeyLib],
         swiftSettings: [.approachableConcurrency],
         plugins: [.swiftLint]
     )
 
     enum Tests {
-        static let mockeyReduxLib = testTarget(
-            name: .Tests.mockeyReduxLib,
-            dependencies: [.mockeyReduxLib],
+        static let deviceMockeyLib = testTarget(
+            name: .Tests.deviceMockeyLib,
+            dependencies: [.deviceMockeyLib],
             resources: [.copy("Fixtures")],
             swiftSettings: [.approachableConcurrency]
         )
 
         static let deviceMockey = testTarget(
             name: .Tests.deviceMockey,
-            dependencies: [.deviceMockey, .mockeyReduxLib, .mockeyReduxKit],
+            dependencies: [.deviceMockey, .deviceMockeyLib, .mockeyReduxKit],
             swiftSettings: [.approachableConcurrency]
         )
     }
@@ -73,7 +73,7 @@ private extension Target {
 
 private extension Target.Dependency {
     static let mockeyReduxKit = byName(name: .mockeyReduxKit)
-    static let mockeyReduxLib = byName(name: .mockeyReduxLib)
+    static let deviceMockeyLib = byName(name: .deviceMockeyLib)
     static let deviceMockey = byName(name: .deviceMockey)
 }
 
@@ -93,11 +93,11 @@ private extension Target.PluginUsage {
 
 private extension String {
     static let mockeyReduxKit = "MockeyReduxKit"
-    static let mockeyReduxLib = "MockeyReduxLib"
+    static let deviceMockeyLib = "DeviceMockeyLib"
     static let deviceMockey = "DeviceMockey"
 
     enum Tests {
-        static let mockeyReduxLib = "MockeyReduxLibTests"
+        static let deviceMockeyLib = "DeviceMockeyLibTests"
         static let deviceMockey = "DeviceMockeyTests"
     }
 }

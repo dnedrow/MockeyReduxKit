@@ -1,5 +1,5 @@
 #if os(iOS)
-import MockeyReduxLib
+import DeviceMockeyLib
 import SwiftUI
 
 /// The screens of the package for a definition store: three tabs that show the services, the plans, and the

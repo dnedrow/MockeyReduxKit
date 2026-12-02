@@ -4,8 +4,8 @@
 
 - This repository is a Swift Package Manager library. There is no Xcode project or application target.
 - The library is for iOS only, and `Package.swift` declares iOS 18 as its platform. A Mac only builds the package and runs its tests.
-- The package has three public library targets, which are also its library products. `MockeyReduxLib` under `Sources/MockeyReduxLib` is the engine. `DeviceMockey` under `Sources/DeviceMockey` depends on the engine and has the SwiftUI screens that an app can show; `MockeyView` is its one public type. `MockeyReduxKit` under `Sources/MockeyReduxKit` is the umbrella module, which re-exports the other two with `@_exported import` and has no code of its own. The package and its repository are named MockeyReduxKit as well.
-- The package has two Swift Testing test targets. `MockeyReduxLibTests` under `Tests/MockeyReduxLibTests` depends on `MockeyReduxLib` and tests the engine. `DeviceMockeyTests` under `Tests/DeviceMockeyTests` depends on `DeviceMockey` and `MockeyReduxLib` and tests the screens.
+- The package has three public library targets, which are also its library products. `DeviceMockeyLib` under `Sources/DeviceMockeyLib` is the engine. `DeviceMockey` under `Sources/DeviceMockey` depends on the engine and has the SwiftUI screens that an app can show; `MockeyView` is its one public type. `MockeyReduxKit` under `Sources/MockeyReduxKit` is the umbrella module, which re-exports the other two with `@_exported import` and has no code of its own. The package and its repository are named MockeyReduxKit as well.
+- The package has two Swift Testing test targets. `DeviceMockeyLibTests` under `Tests/DeviceMockeyLibTests` depends on `DeviceMockeyLib` and tests the engine. `DeviceMockeyTests` under `Tests/DeviceMockeyTests` depends on `DeviceMockey` and `DeviceMockeyLib` and tests the screens.
 - Every source file of `DeviceMockey` and of `DeviceMockeyTests` is wrapped in `#if os(iOS)` and has nothing in an `#else`. A Mac builds the package for macOS, where the screens do not compile, so it compiles both targets without declarations.
 - The package uses Swift tools version 6.4 and enables the `ApproachableConcurrency` upcoming feature for every target.
 - SwiftLint is integrated as a SwiftPM build-tool plugin on the library targets. The dependency is `SimplyDanny/SwiftLintPlugins`, pinned to version `0.65.1` in `Package.resolved`.
@@ -54,7 +54,7 @@ Keep generated SwiftPM output under `.build/`; it is ignored by Git and should n
 
 ## Code and test conventions
 
-- Add the implementation and the public API of the engine under `Sources/MockeyReduxLib`, and user interface code under `Sources/DeviceMockey`; add the tests of the engine under `Tests/MockeyReduxLibTests`, and the tests of the screens under `Tests/DeviceMockeyTests`. Add no code under `Sources/MockeyReduxKit`, which only re-exports the other two modules.
+- Add the implementation and the public API of the engine under `Sources/DeviceMockeyLib`, and user interface code under `Sources/DeviceMockey`; add the tests of the engine under `Tests/DeviceMockeyLibTests`, and the tests of the screens under `Tests/DeviceMockeyTests`. Add no code under `Sources/MockeyReduxKit`, which only re-exports the other two modules.
 - Wrap every source file of `DeviceMockey` and of `DeviceMockeyTests` in `#if os(iOS)`, and put nothing in an `#else`. The condition names the one platform of the library: it is not a code path for another one.
 - Use Swift Testing (`import Testing`, `@Test`, and `#expect`) rather than XCTest for new tests.
 - In `DeviceMockey`, state every color, font, spacing value, symbol name, and button style in `Style/Style.swift`, and every text that a screen shows in `Texts/Texts.swift`. A screen names a role of the style and a text of `Texts`, and it states no value of its own. Map a route to its screen in `Navigation/RouteDestinations.swift` only.

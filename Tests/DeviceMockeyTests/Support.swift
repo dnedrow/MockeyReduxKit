@@ -1,7 +1,7 @@
 #if os(iOS)
 @testable import DeviceMockey
+import DeviceMockeyLib
 import Foundation
-import MockeyReduxLib
 import os
 import Testing
 

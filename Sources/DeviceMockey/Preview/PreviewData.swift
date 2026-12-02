@@ -1,6 +1,6 @@
 #if os(iOS)
 #if DEBUG
-import MockeyReduxLib
+import DeviceMockeyLib
 import SwiftUI
 
 /// Definitions and stores for the previews of the screens. The module builds them in code, with the public

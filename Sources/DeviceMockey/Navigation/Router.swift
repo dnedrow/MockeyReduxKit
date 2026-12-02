@@ -1,5 +1,5 @@
 #if os(iOS)
-import MockeyReduxLib
+import DeviceMockeyLib
 import Observation
 
 /// Holds what the tabs and the navigation stacks of the view show: the selected flow, and one path of routes

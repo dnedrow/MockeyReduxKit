@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** The library product and the module of the engine are named `DeviceMockeyLib`, where they were named `MockeyReduxLib`. An app names the product `DeviceMockeyLib` in its dependencies, and it writes `import DeviceMockeyLib` where it wrote `import MockeyReduxLib`. An app that imports `MockeyReduxKit` needs no change. Xcode derives the scheme `DeviceMockeyLib` in the place of `MockeyReduxLib`.
+
 ## [1.0.0-alpha.5] - 2026-12-01
 
 This pre-release renames the library product and the module of the screens to `DeviceMockey`. An app that names the product `MockeyReduxUI` in its dependencies or imports that module has to write the new name in its place, and nothing else changes for it. An app that imports `MockeyReduxKit` needs no change, and neither does an app that uses `MockeyReduxLib` alone.

@@ -1,6 +1,6 @@
 #if os(iOS)
 @testable import DeviceMockey
-import MockeyReduxLib
+import DeviceMockeyLib
 import Testing
 
 /// The rows of the Reset picks screen, for the requirements "The Reset picks screen lists what is picked", "A

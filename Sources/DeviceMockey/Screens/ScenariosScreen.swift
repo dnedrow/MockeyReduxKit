@@ -1,5 +1,5 @@
 #if os(iOS)
-import MockeyReduxLib
+import DeviceMockeyLib
 import SwiftUI
 
 /// The Scenarios screen: every scenario of one service, in the order of the service.

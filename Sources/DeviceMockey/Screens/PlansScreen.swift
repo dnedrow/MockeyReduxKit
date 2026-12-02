@@ -1,5 +1,5 @@
 #if os(iOS)
-import MockeyReduxLib
+import DeviceMockeyLib
 import SwiftUI
 
 /// The Plans screen: every plan of the current definitions, in the order of the definitions.

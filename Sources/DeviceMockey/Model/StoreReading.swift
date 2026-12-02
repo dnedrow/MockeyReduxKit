@@ -1,5 +1,5 @@
 #if os(iOS)
-import MockeyReduxLib
+import DeviceMockeyLib
 
 /// What the screens read from a definition store in one step: the current definitions, and the picks.
 ///

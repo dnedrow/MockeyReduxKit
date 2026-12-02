@@ -7,7 +7,7 @@ import Testing
 /// umbrella module gives an app the engine and the screens" of the specification `library-products`.
 ///
 /// The imports of this file are the check. A file sees a type of another module only through its own imports,
-/// so this file compiles for as long as the umbrella module re-exports `MockeyReduxLib`, which has the
+/// so this file compiles for as long as the umbrella module re-exports `DeviceMockeyLib`, which has the
 /// definition store and the engine, and `DeviceMockey`, which has the view of the screens. Import neither of
 /// the two here: the file would then compile without the umbrella module, and it would hold nothing.
 @MainActor

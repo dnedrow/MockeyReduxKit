@@ -1,6 +1,6 @@
 #if os(iOS)
 @testable import DeviceMockey
-import MockeyReduxLib
+import DeviceMockeyLib
 import Testing
 
 /// The router, for the requirements "Three tabs, one for each flow of screens", "Each tab keeps a navigation

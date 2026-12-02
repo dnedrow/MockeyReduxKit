@@ -2,4 +2,4 @@
 // and the user interface, so that `import MockeyReduxKit` gives an app both.
 
 @_exported import DeviceMockey
-@_exported import MockeyReduxLib
+@_exported import DeviceMockeyLib

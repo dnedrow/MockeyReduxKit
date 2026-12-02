@@ -1,6 +1,6 @@
 #if os(iOS)
 @testable import DeviceMockey
-import MockeyReduxLib
+import DeviceMockeyLib
 import Testing
 
 /// The texts of the screens, for the requirements "The texts are in English" and "What assistive technologies

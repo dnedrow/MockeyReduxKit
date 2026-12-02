@@ -1,5 +1,5 @@
 #if os(iOS)
-import MockeyReduxLib
+import DeviceMockeyLib
 import SwiftUI
 
 /// The Reset picks screen: every service that has a pick, with the settings that are picked for it, and the

@@ -1,6 +1,6 @@
 #if os(iOS)
 import DeviceMockey
-import MockeyReduxLib
+import DeviceMockeyLib
 import SwiftUI
 import Testing
 

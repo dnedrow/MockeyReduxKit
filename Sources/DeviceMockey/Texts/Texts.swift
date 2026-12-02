@@ -1,6 +1,6 @@
 #if os(iOS)
+import DeviceMockeyLib
 import Foundation
-import MockeyReduxLib
 
 /// The texts of the screens, in English.
 ///

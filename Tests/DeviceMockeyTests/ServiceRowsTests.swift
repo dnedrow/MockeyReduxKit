@@ -1,6 +1,6 @@
 #if os(iOS)
 @testable import DeviceMockey
-import MockeyReduxLib
+import DeviceMockeyLib
 import Testing
 
 /// The rows of the Services screen and of the Scenarios screen, and what the Service settings screen shows of

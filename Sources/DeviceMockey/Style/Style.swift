@@ -1,5 +1,5 @@
 #if os(iOS)
-import MockeyReduxLib
+import DeviceMockeyLib
 import SwiftUI
 
 /// The look of the screens: the colors, the text styles, the spacing, the symbols, and the styles of the

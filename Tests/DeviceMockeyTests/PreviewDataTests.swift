@@ -1,7 +1,7 @@
 #if os(iOS)
 #if DEBUG
 @testable import DeviceMockey
-import MockeyReduxLib
+import DeviceMockeyLib
 import Testing
 
 /// The data of the previews: what its definitions hold, and what is picked in its stores. The previews of the
